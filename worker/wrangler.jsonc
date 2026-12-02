@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "dayflow",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "90738c07-a560-43d8-8f92-751a62427a85",
       "migrations_dir": "migrations"
     }
   ],

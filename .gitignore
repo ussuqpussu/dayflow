@@ -3,3 +3,5 @@ dist/
 *.tsbuildinfo
 .env*
 !.env.example
+# Публичные настройки сборки (адрес сервера и публичный VAPID-ключ) — не секрет.
+!app/.env.production
