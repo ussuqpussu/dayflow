@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Д. «Кольцо дня»: карточка подписок + кольцо из цветных сегментов (как «Фото») + галочка (как Сбер) -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <rect x="212" y="212" width="600" height="600" rx="120" fill="#1c1c1e"/>
+  <rect x="213.5" y="213.5" width="597" height="597" rx="118.5" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="3"/>
+  <g fill="none" stroke-width="58" stroke-linecap="round" transform="rotate(-90 512 512)">
+    <!-- свечение как у «лампочек» подписок -->
+    <circle cx="512" cy="512" r="186" stroke="#30d158" stroke-opacity="0.16" stroke-width="110" stroke-dasharray="230 939"/>
+    <circle cx="512" cy="512" r="186" stroke="#30d158" stroke-dasharray="230 939"/>
+    <circle cx="512" cy="512" r="186" stroke="#a8cdff" stroke-opacity="0.16" stroke-width="110" stroke-dasharray="230 939" stroke-dashoffset="-292"/>
+    <circle cx="512" cy="512" r="186" stroke="#a8cdff" stroke-dasharray="230 939" stroke-dashoffset="-292"/>
+    <circle cx="512" cy="512" r="186" stroke="#ffd60a" stroke-opacity="0.16" stroke-width="110" stroke-dasharray="230 939" stroke-dashoffset="-584"/>
+    <circle cx="512" cy="512" r="186" stroke="#ffd60a" stroke-dasharray="230 939" stroke-dashoffset="-584"/>
+    <circle cx="512" cy="512" r="186" stroke="#ff453a" stroke-opacity="0.16" stroke-width="110" stroke-dasharray="230 939" stroke-dashoffset="-876"/>
+    <circle cx="512" cy="512" r="186" stroke="#ff453a" stroke-dasharray="230 939" stroke-dashoffset="-876"/>
+  </g>
+  <path d="M440 516 L496 572 L594 462" fill="none" stroke="#ffffff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

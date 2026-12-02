@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Е. «Объектив»: карточка подписок + кольца глубины (как камера) + светящаяся «лампочка»-галочка -->
+  <defs>
+    <radialGradient id="lens" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#3a3a3c"/><stop offset="0.7" stop-color="#1c1c1e"/><stop offset="1" stop-color="#0d0d0f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#30d158" stop-opacity="0.55"/><stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#000"/>
+  <rect x="212" y="212" width="600" height="600" rx="120" fill="#1c1c1e"/>
+  <rect x="213.5" y="213.5" width="597" height="597" rx="118.5" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="3"/>
+  <circle cx="512" cy="512" r="226" fill="url(#lens)"/>
+  <circle cx="512" cy="512" r="226" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="6"/>
+  <circle cx="512" cy="512" r="176" fill="none" stroke="#fff" stroke-opacity="0.08" stroke-width="4"/>
+  <circle cx="512" cy="512" r="170" fill="url(#glow)"/>
+  <circle cx="512" cy="512" r="112" fill="#30d158"/>
+  <path d="M462 514 L500 552 L566 482" fill="none" stroke="#06240f" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="452" cy="420" rx="70" ry="30" fill="#fff" opacity="0.10" transform="rotate(-30 452 420)"/>
+</svg>
