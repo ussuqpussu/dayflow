@@ -11,6 +11,7 @@ import { More, type MoreSub } from './More'
 import { TaskDetails } from './TaskDetails'
 import { TaskSheet } from './TaskSheet'
 import { scheduleSync, syncSchedule } from './push'
+import { scheduleWidgetSync, syncWidget } from './widgetSync'
 import { repo, useCategories, useNow, useOccurrences, useTasks } from './store'
 
 type Tab = 'home' | 'cal' | 'stats' | 'more'
@@ -60,7 +61,11 @@ export function App() {
       if (e.data?.type === 'open' && typeof e.data.url === 'string') openFromUrl(e.data.url)
     }
     navigator.serviceWorker?.addEventListener('message', onMsg)
-    const onVis = () => document.visibilityState === 'visible' && void syncSchedule()
+    const onVis = () => {
+      if (document.visibilityState !== 'visible') return
+      void syncSchedule()
+      void syncWidget()
+    }
     document.addEventListener('visibilitychange', onVis)
     return () => {
       navigator.serviceWorker?.removeEventListener('message', onMsg)
@@ -70,7 +75,10 @@ export function App() {
 
   // Любое изменение задач пересчитывает расписание напоминаний и значок (с задержкой, без лишних запросов).
   useEffect(() => {
-    if (tasks && occs) scheduleSync()
+    if (tasks && occs) {
+      scheduleSync()
+      scheduleWidgetSync()
+    }
   }, [tasks, occs])
 
   const notify = (text: string, undo?: () => void) => {

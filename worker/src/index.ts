@@ -75,6 +75,51 @@ async function sendPush(env: Env, endpoint: string, keys: DeviceKeys, data: { ti
 
 const isGone = (s: number) => s === 404 || s === 410
 
+const MAX_WIDGET_BYTES = 16 * 1024
+const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/
+/** Виджет, который не обновлялся год, удаляем. */
+const STALE_WIDGET_MS = 365 * DAY_MS
+
+export async function sha256hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** POST /api/widget — приложение кладёт сводку для виджета. Токен знает только телефон. */
+async function widgetWrite(req: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const body = await readJson(req)
+  if (typeof body !== 'object' || body === null) return json(400, { error: 'invalid body' }, cors)
+  const { token, data } = body as { token?: unknown; data?: unknown }
+  if (typeof token !== 'string' || !TOKEN_RE.test(token)) return json(400, { error: 'invalid token' }, cors)
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return json(400, { error: 'invalid data' }, cors)
+  const text = JSON.stringify(data)
+  if (text.length > MAX_WIDGET_BYTES) return json(413, { error: 'too large' }, cors)
+  await env.DB.prepare(
+    `INSERT INTO widgets (token_hash, data, updated_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT (token_hash) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+  ).bind(await sha256hex(token), text, Date.now()).run()
+  return json(200, {}, cors)
+}
+
+/** DELETE /api/widget — выключение виджета в приложении. */
+async function widgetDelete(req: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const body = (await readJson(req)) as { token?: unknown } | undefined
+  if (!body || typeof body.token !== 'string' || !TOKEN_RE.test(body.token)) return json(400, { error: 'invalid token' }, cors)
+  await env.DB.prepare('DELETE FROM widgets WHERE token_hash = ?1').bind(await sha256hex(body.token)).run()
+  return json(200, {}, cors)
+}
+
+/** GET /api/widget?token=… — виджет Scriptable читает сводку. Без CORS: запрос идёт не из браузера. */
+async function widgetRead(url: URL, env: Env): Promise<Response> {
+  const token = url.searchParams.get('token') ?? ''
+  if (!TOKEN_RE.test(token)) return new Response(JSON.stringify({ error: 'invalid token' }), { status: 400, headers: { 'Content-Type': 'application/json' } })
+  const row = await env.DB.prepare('SELECT data, updated_at FROM widgets WHERE token_hash = ?1').bind(await sha256hex(token)).first<{ data: string; updated_at: number }>()
+  if (!row) return new Response(JSON.stringify({ error: 'not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify({ updatedAt: row.updated_at, ...JSON.parse(row.data) }), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  })
+}
+
 const dropDevices = (env: Env, endpoints: string[]) => {
   const list = JSON.stringify(endpoints)
   return [
@@ -137,6 +182,7 @@ export async function sendDue(env: Env, now = Date.now()): Promise<{ sent: numbe
     env.DB.prepare('DELETE FROM reminders WHERE at < ?1').bind(now - STALE_REMINDER_MS),
     env.DB.prepare('DELETE FROM reminders WHERE endpoint IN (SELECT endpoint FROM devices WHERE updated_at < ?1)').bind(now - STALE_DEVICE_MS),
     env.DB.prepare('DELETE FROM devices WHERE updated_at < ?1').bind(now - STALE_DEVICE_MS),
+    env.DB.prepare('DELETE FROM widgets WHERE updated_at < ?1').bind(now - STALE_WIDGET_MS),
   ])
   const { results } = await env.DB.prepare(
     `SELECT r.id, r.title, r.body, r.tag, r.url, r.badge, d.endpoint, d.p256dh, d.auth
@@ -172,12 +218,22 @@ export default {
     const cors = corsHeaders(req.headers.get('Origin'), env.ALLOWED_ORIGINS)
     const { pathname } = new URL(req.url)
     if (pathname === '/health') return new Response('ok')
+    if (pathname === '/api/widget' && req.method === 'GET') {
+      try {
+        return await widgetRead(new URL(req.url), env)
+      } catch (e) {
+        console.error(e)
+        return new Response('{"error":"server error"}', { status: 500 })
+      }
+    }
     if (!cors) return new Response('Forbidden', { status: 403 })
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     try {
       if (pathname === '/api/subscribe' && req.method === 'POST') return await subscribe(req, env, cors)
       if (pathname === '/api/subscribe' && req.method === 'DELETE') return await unsubscribe(req, env, cors)
       if (pathname === '/api/test' && req.method === 'POST') return await test(req, env, cors)
+      if (pathname === '/api/widget' && req.method === 'POST') return await widgetWrite(req, env, cors)
+      if (pathname === '/api/widget' && req.method === 'DELETE') return await widgetDelete(req, env, cors)
     } catch (e) {
       console.error(e)
       return json(500, { error: 'server error' }, cors)
