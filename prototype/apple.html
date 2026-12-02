@@ -53,7 +53,7 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-l
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 6px}
 .sec h2{font:700 20px var(--font);letter-spacing:.2px}
 .sec h2.red{color:var(--red)}
-.sec .c{color:var(--label-2);font-size:15px}
+.sec .cnt{color:var(--label-2);font-size:15px}
 .group{background:var(--group);border-radius:var(--r-group);overflow:hidden;margin-bottom:22px}
 .item{display:flex;gap:12px;padding:10px 16px 10px;align-items:flex-start;position:relative}
 .item+.item:before{content:'';position:absolute;top:0;left:50px;right:0;height:.5px;background:var(--sep)}
@@ -118,6 +118,21 @@ svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-l
 .hl{color:var(--accent)}
 .parsed{font-size:13px;color:var(--label-2);margin:-14px 16px 22px;line-height:1.4}
 .foot{font-size:13px;color:var(--label-2);margin:-16px 16px 22px}
+.prog{background:var(--group);border-radius:var(--r-group);padding:12px 14px 12px;margin:6px 0 12px}
+.prog .pt{display:flex;justify-content:space-between;font-size:15px;color:var(--label-2)}
+.prog .pt b{color:var(--label);font:600 15px var(--font-num)}
+.pb{height:6px;border-radius:3px;background:var(--fill);margin:10px 0;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--green);border-radius:3px}
+.pl{display:flex;gap:14px;font-size:13px;color:var(--label-2)}
+.pl i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.strip{display:flex;justify-content:space-between;margin:0 2px 20px}
+.sd{width:44px;text-align:center;padding:6px 0 7px;border-radius:12px}
+.sd small{display:block;font-size:12px;color:var(--label-2);text-transform:uppercase;font-weight:600}
+.sd b{display:block;font:500 19px var(--font);margin:2px 0 3px}
+.sd i{display:block;width:5px;height:5px;border-radius:50%;background:var(--gray);margin:0 auto}
+.sd.on{background:var(--accent);color:#fff}
+.sd.on small{color:rgba(255,255,255,.8)}
+.sd.on i{background:#fff}
 .sechead{font-size:13px;color:var(--label-2);text-transform:uppercase;margin:0 16px 6px}
 </style>
 </head>
@@ -152,14 +167,32 @@ S.home=()=>`<div class="screen">
   <div class="sm"><div class="top"><span class="dot" style="background:var(--orange)">${ic('cal')}</span><b>8</b></div><span>7 дней</span></div>
   <div class="sm"><div class="top"><span class="dot" style="background:var(--gray)">${ic('tray')}</span><b>4</b></div><span>Без срока</span></div>
  </div>
- <div class="sec"><h2 class="red">Просрочено</h2><span class="c">2</span></div>
+ <div class="sec"><h2 class="red">Просрочено</h2><span class="cnt">2</span></div>
  <div class="group">
   ${item({t:'Отправить правки по проекту «Север»',pr:'!!!',m:'<span class="red">Вчера, 18:00</span> · Проекты'})}
   ${item({t:'Оплатить интернет',m:'<span class="red">30 нояб.</span> · Финансы'})}
  </div>
- <div class="sec"><h2>Сегодня</h2><span class="c">4</span></div>
+ <div class="sec"><h2>Сегодня</h2><span class="cnt">4</span></div>
  <div class="group">
   ${item({t:'Созвон с Борисом',m:'Встречи',info:'11:00'})}
+  ${item({t:'Теория в автошколе',pr:'!!',m:`Учёба · ${ic('repeat')} · 2 из 5`,info:'15:30'})}
+  ${item({t:'Проверить задачи недели',m:`Работа · ${ic('repeat')}`,info:'10:00',d:1})}
+ </div>
+</div>${tab('h')}`;
+S.mix=()=>`<div class="screen">
+ <div class="nav"><span></span><span class="icons">${ic('search')}${ic('bell')}</span></div>
+ <div class="large">Сегодня</div>
+ <div class="prog"><div class="pt"><span>Среда, 2 декабря</span><b>2 из 6</b></div><div class="pb"><i style="width:33%"></i></div>
+  <div class="pl"><span><i style="background:var(--green)"></i>2 готово</span><span><i style="background:var(--label-3)"></i>4 осталось</span><span><i style="background:var(--red)"></i>2 просрочено</span></div></div>
+ <div class="strip">${[['пн',30,1],['вт',1,2],['ср',2,3,1],['чт',3,1],['пт',4,2],['сб',5,0],['вс',6,1]].map(([w,d,n,on])=>`<div class="sd ${on?'on':''}"><small>${w}</small><b>${d}</b><i style="opacity:${n?1:0}"></i></div>`).join('')}</div>
+ <div class="sec"><h2 class="red">Просрочено</h2><span class="cnt">2</span></div>
+ <div class="group">
+  ${item({t:'Отправить правки по проекту «Север»',pr:'!!!',m:'<span class="red">Вчера, 18:00</span> · Проекты'})}
+  ${item({t:'Оплатить интернет',m:'<span class="red">30 нояб.</span> · Финансы'})}
+ </div>
+ <div class="sec"><h2>Запланировано</h2><span class="cnt">4</span></div>
+ <div class="group">
+  ${item({t:'Созвон с Борисом',m:'Встречи · через 40 мин',info:'11:00'})}
   ${item({t:'Теория в автошколе',pr:'!!',m:`Учёба · ${ic('repeat')} · 2 из 5`,info:'15:30'})}
   ${item({t:'Проверить задачи недели',m:`Работа · ${ic('repeat')}`,info:'10:00',d:1})}
  </div>
@@ -172,7 +205,7 @@ S.cal=()=>`<div class="screen">
  <div class="g7">${['пн','вт','ср','чт','пт','сб','вс'].map(d=>`<div class="wd">${d}</div>`).join('')}
  ${Array.from({length:35},(_,i)=>{const o=i===0||i>31;const d=i===0?30:i>31?i-31:i;const we=i%7>=5;return `<div class="c ${o?'o':''} ${we&&!o?'we':''} ${!o&&d===2?'t':''}"><b>${d}</b><div class="ds">${!o&&dots[d]?'<i></i>'.repeat(dots[d]):''}</div></div>`}).join('')}
  </div>
- <div class="sec" style="margin-top:14px"><h2 style="font-size:17px">Среда, 2 декабря</h2><span class="c">4</span></div>
+ <div class="sec" style="margin-top:14px"><h2 style="font-size:17px">Среда, 2 декабря</h2><span class="cnt">4</span></div>
  <div class="group agenda">
   ${item({t:'Проверить задачи недели',m:'10:00 – 10:45',col:'blue',d:1})}
   ${item({t:'Созвон с Борисом',m:'11:00 – 12:00',col:'pink'})}
