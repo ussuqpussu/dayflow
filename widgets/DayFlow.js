@@ -5,6 +5,9 @@
 
 const API = '__API__'
 const TOKEN = '__TOKEN__'
+// Что открывать по нажатию. iOS не даёт открыть приложение с экрана «Домой» по ссылке — ссылка уходит в Safari.
+// Обход: команда в приложении «Команды», которая открывает DayFlow. Пусто — открывается сайт.
+const SHORTCUT = '__SHORTCUT__'
 
 const C = {
   bg: new Color('#1c1c1e'),
@@ -112,7 +115,7 @@ async function build() {
     emptyText(w, error === 'not found' ? 'Откройте DayFlow, чтобы виджет получил задачи' : 'Нет связи с DayFlow')
     return w
   }
-  w.url = data.url
+  w.url = SHORTCUT ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}` : data.url
   // Если сводка вчерашняя, «сегодня» считаем по часам телефона.
   const tasks = (data.tasks || []).filter((t) => t.date >= addDays(today, -7))
   const left = data.today === today ? data.counts.left : tasks.filter((t) => t.date === today).length

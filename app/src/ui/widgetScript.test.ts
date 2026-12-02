@@ -11,5 +11,7 @@ describe('скрипт виджета', () => {
     expect(s).toContain(`const TOKEN = "TOKEN_abc-123_xyz_0123456789abcdefghij"`)
     expect(s).not.toContain('__TOKEN__')
     expect(s).not.toContain('__API__')
+    expect(s).toContain(`const SHORTCUT = "Открыть DayFlow"`)
+    expect(scriptFor('TOKEN_abc-123_xyz_0123456789abcdefghij', false)).toContain(`const SHORTCUT = ""`)
   })
 })

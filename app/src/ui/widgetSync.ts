@@ -9,10 +9,14 @@ export interface WidgetSettings {
   enabled: boolean
   token: string | null
   showTitles: boolean
+  /** По нажатию на виджет запускать команду «DayFlow» (а не открывать сайт в Safari). */
+  openShortcut: boolean
   lastSync: number | null
 }
 
-const DEFAULTS: WidgetSettings = { enabled: false, token: null, showTitles: true, lastSync: null }
+export const SHORTCUT_NAME = 'Открыть DayFlow'
+
+const DEFAULTS: WidgetSettings = { enabled: false, token: null, showTitles: true, openShortcut: true, lastSync: null }
 
 export async function readWidget(): Promise<WidgetSettings> {
   return { ...DEFAULTS, ...((await db.settings.get(KEY))?.value as Partial<WidgetSettings> | undefined) }
@@ -30,8 +34,15 @@ function newToken(): string {
 const appUrl = () => new URL(import.meta.env.BASE_URL, location.origin).href
 
 /** Текст скрипта для Scriptable с вписанными адресом сервера и личным токеном. */
-export function scriptFor(token: string): string {
-  return scriptSource.replace("'__API__'", JSON.stringify(PUSH_API)).replace("'__TOKEN__'", JSON.stringify(token))
+export function scriptFor(token: string, openShortcut = true): string {
+  return scriptSource
+    .replace("'__API__'", JSON.stringify(PUSH_API))
+    .replace("'__TOKEN__'", JSON.stringify(token))
+    .replace("'__SHORTCUT__'", JSON.stringify(openShortcut ? SHORTCUT_NAME : ''))
+}
+
+export async function setOpenShortcut(v: boolean): Promise<void> {
+  await write({ ...(await readWidget()), openShortcut: v })
 }
 
 export async function enableWidget(): Promise<WidgetSettings> {

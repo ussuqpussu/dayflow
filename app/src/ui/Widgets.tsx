@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { formatRelative, nowTime, toLocalDate } from '../domain/dates'
 import { Icon } from './Icon'
-import { disableWidget, enableWidget, readWidget, scriptFor, setShowTitles, syncWidget } from './widgetSync'
+import { disableWidget, enableWidget, readWidget, scriptFor, setOpenShortcut, setShowTitles, SHORTCUT_NAME, syncWidget } from './widgetSync'
 
 interface Props {
   onBack: () => void
@@ -30,7 +30,7 @@ export function WidgetsScreen({ onBack, notify }: Props) {
   const copy = async () => {
     if (!s.token) return
     try {
-      await navigator.clipboard.writeText(scriptFor(s.token))
+      await navigator.clipboard.writeText(scriptFor(s.token, s.openShortcut))
       notify('Скрипт скопирован')
     } catch {
       notify('Не удалось скопировать. Разрешите доступ к буферу обмена')
@@ -60,6 +60,11 @@ export function WidgetsScreen({ onBack, notify }: Props) {
               <span className="sp" />
               <button role="switch" aria-checked={s.showTitles} aria-label="Названия задач в виджете" className={`toggle ${s.showTitles ? '' : 'off'}`} onClick={() => void setShowTitles(!s.showTitles)} />
             </div>
+            <div className="mi">
+              Нажатие открывает приложение
+              <span className="sp" />
+              <button role="switch" aria-checked={s.openShortcut} aria-label="Нажатие открывает приложение" className={`toggle ${s.openShortcut ? '' : 'off'}`} onClick={() => void setOpenShortcut(!s.openShortcut)} />
+            </div>
             <button className="mi press" disabled={busy} onClick={() => void run(() => syncWidget(true).then((ok) => { if (!ok) throw new Error('Нет связи с сервером') }), 'Виджет обновлён')}>
               Обновить сейчас
               <span className="v"><em>{synced}</em><Icon name="right" /></span>
@@ -85,6 +90,24 @@ export function WidgetsScreen({ onBack, notify }: Props) {
             </ol>
             <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={copy}>Скопировать скрипт</button>
           </div>
+          {s.openShortcut ? (
+            <>
+              <div className="sect">Чтобы нажатие открывало DayFlow, а не Safari</div>
+              <div className="card" style={{ fontSize: 15, lineHeight: 1.5 }}>
+                <ol style={{ paddingLeft: 20, display: 'grid', gap: 8 }}>
+                  <li>Откройте приложение <b>Команды</b> → «+».</li>
+                  <li>Добавьте действие <b>«Открыть приложение»</b> и выберите в списке <b>DayFlow</b>.</li>
+                  <li>Назовите команду точно: <b>{SHORTCUT_NAME}</b>.</li>
+                  <li>Скопируйте скрипт заново (кнопка выше) и вставьте в Scriptable вместо старого.</li>
+                </ol>
+                <div className="hint" style={{ margin: '10px 0 0' }}>
+                  Если DayFlow нет в списке «Открыть приложение» — так iOS не умеет на вашей версии. Тогда выключите переключатель «Нажатие открывает приложение»: виджет будет открывать сайт в Safari.
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="hint">Нажатие откроет сайт DayFlow в Safari: iOS не даёт открыть приложение с экрана «Домой» по ссылке.</div>
+          )}
           <div className="hint">
             Для экрана блокировки — то же самое в настройках экрана блокировки. Обновление решает iOS: обычно раз в 15–60 минут. Отметить задачу в виджете нельзя — нажатие откроет DayFlow.
           </div>
