@@ -48,6 +48,8 @@ export function measureViewport(): ViewportInfo {
     gap,
   }
   document.documentElement.style.setProperty('--vp-gap', `${gap}px`)
+  // Страница не короче настоящего экрана: ошибка iOS с высотой проявляется на страницах короче экрана.
+  document.documentElement.style.setProperty('--app-h', standalone ? `${screenH}px` : '100dvh')
   return last
 }
 
@@ -60,6 +62,15 @@ export function initViewportFix(): void {
   run()
   window.addEventListener('resize', run)
   window.addEventListener('orientationchange', () => setTimeout(run, 300))
-  // На iOS размеры иногда уточняются после первого кадра.
+  // На iOS размеры иногда уточняются после первого кадра и сбиваются после сворачивания приложения.
   setTimeout(run, 500)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      run()
+      setTimeout(run, 300)
+    }
+  })
+  window.addEventListener('pageshow', run)
+  window.addEventListener('focus', run)
+  window.visualViewport?.addEventListener('resize', run)
 }
