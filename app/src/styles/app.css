@@ -302,3 +302,8 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 .btn:active, .pill:active, .act:active, .round:active, .day:active, .wbtn:active, .swatches button:active, .mhead button:active { transform: scale(0.94); }
 .mi.press:active, .task.press:active { background: var(--fill); }
 .fab, .fab svg { transition: none; }
+
+/* Шторка над клавиатурой: стоит на её верхнем крае и умещается в оставшуюся высоту.
+   Пока шторка открыта, страница под ней не прокручивается — iOS не сдвигает экран при фокусе поля. */
+.sheet { bottom: calc(var(--kb, 0px) - var(--vp-gap, 0px)); max-height: calc(var(--vvh, 100dvh) - var(--sat) - 12px); }
+html:has(.sheet), html:has(.sheet) body { overflow: hidden; }

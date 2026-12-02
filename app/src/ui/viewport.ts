@@ -57,7 +57,23 @@ export function lastViewport(): ViewportInfo | null {
   return last
 }
 
+/** Клавиатура: её высота (--kb) и видимая высота (--vvh), чтобы шторки стояли над клавиатурой. */
+function trackKeyboard(): void {
+  const vv = window.visualViewport
+  if (!vv) return
+  const root = document.documentElement.style
+  const update = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    root.setProperty('--kb', `${kb > 80 ? kb : 0}px`)
+    root.setProperty('--vvh', `${Math.round(vv.height)}px`)
+  }
+  update()
+  vv.addEventListener('resize', update)
+  vv.addEventListener('scroll', update)
+}
+
 export function initViewportFix(): void {
+  trackKeyboard()
   const run = () => measureViewport()
   run()
   window.addEventListener('resize', run)

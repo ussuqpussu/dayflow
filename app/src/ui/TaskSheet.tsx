@@ -44,9 +44,7 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
     if (errors[k as DraftField]) setErrors((e) => ({ ...e, [k]: undefined }))
   }
 
-  useEffect(() => {
-    if (!task) refs.current.title?.focus()
-  }, [task])
+  // Курсор в название сами не ставим: на iPhone клавиатура выезжает одновременно со шторкой и сдвигает экран.
 
   // Пересечение по времени: предупреждаем, но не запрещаем.
   const overlap = useMemo(() => {
