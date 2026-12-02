@@ -2,7 +2,9 @@
 
 Ежедневник: задачи, календарь и напоминания. Одно приложение работает на iPhone (PWA), Android (.apk) и Windows (.exe).
 
-**Сайт:** https://ussuqpussu.github.io/dayflow/about/ · **Приложение:** https://ussuqpussu.github.io/dayflow/ · **Скачать:** [Releases](https://github.com/ussuqpussu/dayflow/releases/latest)
+- Сайт: https://ussuqpussu.github.io/dayflow/about/
+- Приложение в браузере: https://ussuqpussu.github.io/dayflow/
+- Файлы .apk и .exe: [Releases](https://github.com/ussuqpussu/dayflow/releases/latest)
 
 ## Главная мысль
 
@@ -10,7 +12,7 @@
 
 ## Как работает
 
-- **Ввод фразой.** «завтра в 10 созвон» → дата, время и повтор разбираются автоматически.
+- **Ввод фразой.** Из «завтра в 10 созвон» приложение берёт дату, время и повтор.
 - **Повторы** по правилу с исключениями для отдельных дней.
 - **Напоминания.** iPhone: приложение отправляет расписание на 14 дней на сервер, тот шлёт Web Push. Android и Windows: уведомления ставятся локально, сервер не нужен.
 - **Виджет iPhone** через Scriptable (`widgets/DayFlow.js`), скрипт с токеном выдаёт само приложение.
