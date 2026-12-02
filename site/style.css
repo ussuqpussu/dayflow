@@ -1,0 +1,129 @@
+/* DayFlow — сайт. Палитра из приложения: тёмная тема iOS и голубой акцент виджета. */
+:root {
+  --bg: #111113;
+  --surface: #1c1c1e;
+  --line: #2c2c2e;
+  --text: #f2f2f7;
+  --muted: #a1a1a8;
+  --accent: #a8cdff;
+  --on-accent: #082342;
+  --radius: 14px;
+  --gutter: clamp(16px, 5vw, 56px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 17px/1.55 Onest, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.15; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(28px, 4vw, 40px); }
+h3 { font-size: 22px; }
+p { margin: 0; }
+
+/* Шапка */
+.top {
+  position: sticky; top: 0; z-index: 5; height: 64px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 var(--gutter); background: rgb(17 17 19 / 0.86);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 19px; }
+.brand img { border-radius: 7px; }
+.top nav { display: flex; gap: 22px; align-items: center; white-space: nowrap; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+.top nav a:hover { color: var(--text); }
+.top nav .nav-app { color: var(--accent); font-weight: 500; }
+
+/* Кнопки */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 0 22px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--text); text-decoration: none; font-weight: 500; white-space: nowrap;
+  transition: transform .15s ease-out, background-color .15s ease-out;
+}
+.btn:hover { background: var(--surface); }
+.btn:active { transform: translateY(1px) scale(.99); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: #bfdaff; }
+.btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Телефон со скриншотом */
+.phone {
+  margin: 0; border-radius: 36px; overflow: hidden; background: #000;
+  border: 6px solid #2a2a2d; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8);
+}
+.phone img { width: 100%; }
+
+/* Первый экран: текст слева, телефон справа */
+.hero {
+  display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 48px;
+  padding: clamp(40px, 8vw, 96px) var(--gutter) 64px; max-width: 1200px; margin: 0 auto;
+  min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px);
+}
+.hero h1 { font-size: clamp(40px, 6vw, 72px); max-width: 12ch; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.lead { margin-top: 20px; font-size: clamp(18px, 2vw, 21px); color: var(--muted); max-width: 34ch; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-phone { width: min(340px, 100%); justify-self: center; transform: rotate(2deg); }
+
+/* Как устроено: зигзаг */
+.how, .also, .get { max-width: 1100px; margin: 0 auto; padding: 72px var(--gutter); }
+.how > h2 { margin-bottom: 40px; }
+.row {
+  display: grid; grid-template-columns: 1fr 260px; gap: 56px; align-items: center;
+  padding: 40px 0; border-top: 1px solid var(--line);
+}
+.row.flip { grid-template-columns: 260px 1fr; }
+.row.flip .row-text { order: 2; }
+.row-text p { margin-top: 14px; color: var(--muted); max-width: 46ch; }
+.phone.small { border-width: 5px; border-radius: 30px; }
+
+/* Ещё внутри: бенто без пустых ячеек */
+.bento { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.bento li { background: var(--surface); border-radius: var(--radius); padding: 22px; color: var(--muted); }
+.bento li.wide { grid-column: span 2; }
+.bento b { display: block; color: var(--text); font-size: 19px; margin-bottom: 6px; }
+.bento li:nth-child(1) b { color: var(--accent); }
+
+/* Скачать */
+.get-note { margin-top: 12px; color: var(--muted); max-width: 52ch; }
+.platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 36px; border-top: 1px solid var(--line); }
+.pl { padding: 28px 28px 8px 0; display: flex; flex-direction: column; gap: 14px; }
+.pl + .pl { padding-left: 28px; border-left: 1px solid var(--line); }
+.pl p { color: var(--muted); font-size: 16px; flex: 1; }
+.pl .btn { align-self: flex-start; }
+
+.foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+  max-width: 1100px; margin: 40px auto 0; padding: 28px var(--gutter) 40px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 15px;
+}
+
+/* Появление блоков при прокрутке: контент виден и без анимации */
+@media (prefers-reduced-motion: no-preference) {
+  .js .row { opacity: 0; transform: translateY(16px); transition: opacity .4s ease-out, transform .4s ease-out; }
+  .js .row.in { opacity: 1; transform: none; }
+}
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; gap: 40px; }
+  .hero-phone { width: min(300px, 80%); transform: none; }
+  .row, .row.flip { grid-template-columns: 1fr; gap: 28px; }
+  .row.flip .row-text { order: 0; }
+  .row .phone.small { width: min(240px, 70%); }
+  .bento { grid-template-columns: 1fr 1fr; }
+  .platforms { grid-template-columns: 1fr; }
+  .pl, .pl + .pl { padding: 24px 0; border-left: 0; }
+  .pl + .pl { border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .top nav a:not(.nav-app) { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .bento li.wide { grid-column: auto; }
+  .cta .btn { flex: 1 1 100%; }
+}

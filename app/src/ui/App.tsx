@@ -11,6 +11,7 @@ import { More, type MoreSub } from './More'
 import { TaskDetails } from './TaskDetails'
 import { TaskSheet } from './TaskSheet'
 import { scheduleSync, syncSchedule } from './push'
+import { listenNativeTaps } from './native'
 import { scheduleWidgetSync, syncWidget } from './widgetSync'
 import { scheduleCloudSync, syncNow } from '../sync/sync'
 import { repo, useCategories, useNow, useOccurrences, useTasks } from './store'
@@ -62,6 +63,12 @@ export function App() {
       if (e.data?.type === 'open' && typeof e.data.url === 'string') openFromUrl(e.data.url)
     }
     navigator.serviceWorker?.addEventListener('message', onMsg)
+    // .exe присылает нажатие на уведомление через postMessage, .apk — через плагин уведомлений.
+    const onWinMsg = (e: MessageEvent) => {
+      if (e.source === window) onMsg(e)
+    }
+    window.addEventListener('message', onWinMsg)
+    void listenNativeTaps(openFromUrl)
     const onVis = () => {
       if (document.visibilityState !== 'visible') return
       void syncNow()
@@ -74,6 +81,7 @@ export function App() {
     void syncNow()
     return () => {
       navigator.serviceWorker?.removeEventListener('message', onMsg)
+      window.removeEventListener('message', onWinMsg)
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('online', onOnline)
     }

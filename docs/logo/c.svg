@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#000"/>
-  <!-- В. Буква D, внутри которой галочка: знак-монограмма -->
-  <path d="M300 236 H500 C668 236 784 356 784 512 C784 668 668 788 500 788 H300 Z" fill="#f2f2f7"/>
-  <path d="M392 520 L478 606 L664 418" fill="none" stroke="#000" stroke-width="74" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

@@ -1,4 +1,5 @@
 import { db } from '../db/db'
+import { nativeKind, nativePermission, nativeSchedule } from './native'
 import { badgeCount, buildSchedule, DEFAULT_NOTIFY, type NotifySettings, type Snooze } from '../domain/reminders'
 
 /** Адрес сервера напоминаний и публичный VAPID-ключ задаются при сборке (.env.production). */
@@ -14,6 +15,7 @@ export type PushSupport =
 
 /** Можно ли включить пуши здесь. На iPhone — только в приложении, установленном на экран «Домой» (iOS 16.4+). */
 export function pushSupport(): PushSupport {
+  if (nativeKind()) return { ok: true }
   if (!PUSH_API || !VAPID_PUBLIC_KEY) return { ok: false, reason: 'no-server' }
   const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
@@ -58,6 +60,12 @@ async function registration(): Promise<ServiceWorkerRegistration> {
 
 /** Включение: разрешение (только по нажатию пользователя) → подписка → первая синхронизация. */
 export async function enablePush(): Promise<void> {
+  if (nativeKind()) {
+    if (!(await nativePermission())) throw new Error('Уведомления запрещены. Разрешите их в настройках системы для DayFlow')
+    await writeNotify({ ...(await readNotify()), enabled: true })
+    await syncSchedule(true)
+    return
+  }
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error(perm === 'denied' ? 'Уведомления запрещены. Разрешите их в Настройках iPhone → DayFlow' : 'Разрешение не выдано')
   const reg = await registration()
@@ -69,6 +77,7 @@ export async function enablePush(): Promise<void> {
 
 export async function disablePush(): Promise<void> {
   await writeNotify({ ...(await readNotify()), enabled: false })
+  if (nativeKind()) return nativeSchedule([])
   try {
     const reg = await navigator.serviceWorker.getRegistration()
     const sub = await reg?.pushManager.getSubscription()
@@ -82,6 +91,12 @@ export async function disablePush(): Promise<void> {
 }
 
 export async function sendTest(): Promise<void> {
+  if (nativeKind()) {
+    return nativeSchedule([{ at: Date.now() + 5000, title: 'DayFlow', body: 'Проверка: уведомления работают', tag: 'test', url: '/', badge: null }]).then(() => {
+      // Через 10 секунд возвращаем обычное расписание.
+      window.setTimeout(() => void syncSchedule(true), 10000)
+    })
+  }
   const sub = await (await registration()).pushManager.getSubscription()
   if (!sub) throw new Error('Уведомления не включены')
   const res = await fetch(`${PUSH_API}/api/test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) })
@@ -100,6 +115,18 @@ export async function syncSchedule(force = false): Promise<{ ok: boolean; count:
   const s = await readNotify()
   const [tasks, occs, snoozes] = await Promise.all([db.tasks.toArray(), db.occurrences.toArray(), readSnoozes()])
   await updateBadge(badgeCount(tasks, occs, new Date()))
+  if (nativeKind()) {
+    const list = s.enabled ? buildSchedule(tasks, occs, s, new Date(), snoozes) : []
+    const key = JSON.stringify(list)
+    if (!force && key === last) return { ok: true, count: list.length }
+    try {
+      await nativeSchedule(list)
+      last = key
+      return { ok: true, count: list.length }
+    } catch {
+      return { ok: false, count: 0 }
+    }
+  }
   if (!s.enabled || !PUSH_API || !('serviceWorker' in navigator)) return { ok: false, count: 0 }
   const reg = await navigator.serviceWorker.getRegistration()
   const sub = await reg?.pushManager.getSubscription()

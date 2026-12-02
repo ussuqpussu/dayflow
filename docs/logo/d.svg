@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#000"/>
-  <!-- Г. Восход: солнце над горизонтом, в солнце галочка; тёплый акцент -->
-  <mask id="s"><rect width="1024" height="1024" fill="#fff"/><rect x="0" y="610" width="1024" height="420" fill="#000"/></mask>
-  <circle cx="512" cy="580" r="250" fill="#ffd60a" mask="url(#s)"/>
-  <path d="M410 470 L486 546 L622 410" fill="none" stroke="#000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="210" y="650" width="604" height="48" rx="24" fill="#f2f2f7"/>
-  <rect x="320" y="740" width="384" height="48" rx="24" fill="#f2f2f7" opacity="0.55"/>
-</svg>

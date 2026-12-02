@@ -1,7 +1,7 @@
 {
   "name": "dayflow",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,19 +9,29 @@
     "lint": "oxlint src",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "android": "npm run build && cap sync android"
   },
   "dependencies": {
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/local-notifications": "^7.0.7",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^7.6.11",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0",
     "fake-indexeddb": "^6.2.8",
     "oxlint": "^1.96.0",
     "typescript": "~6.0.2",
@@ -31,5 +41,32 @@
     "workbox-core": "^7.4.1",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1"
+  },
+  "description": "Ежедневник: задачи, календарь и напоминания",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.ussuqpussu.dayflow",
+    "productName": "DayFlow",
+    "artifactName": "DayFlow-Setup.${ext}",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "electron/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "DayFlow"
+    }
   }
 }

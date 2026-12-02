@@ -1,7 +1,45 @@
 # DayFlow
 
-Персональный ежедневник для iPhone (PWA, local-first).
+Ежедневник: задачи, календарь и напоминания. Одно приложение работает на iPhone (PWA), Android (.apk) и Windows (.exe).
 
-- ТЗ: [docs/TZ-DayFlow-v1.1.md](docs/TZ-DayFlow-v1.1.md)
-- План: [docs/PLAN.md](docs/PLAN.md)
-- Прототипы: `prototype/index.html?s=home&t=dark`, скриншоты в `prototype/screens/`
+**Сайт:** https://ussuqpussu.github.io/dayflow/about/ · **Приложение:** https://ussuqpussu.github.io/dayflow/ · **Скачать:** [Releases](https://github.com/ussuqpussu/dayflow/releases/latest)
+
+## Главная мысль
+
+Задачи живут на устройстве (IndexedDB), поэтому всё работает без интернета и без регистрации. Сервер нужен только для двух вещей: присылать пуши на iPhone и переносить данные между устройствами. Синхронизация идёт по коду из 24 символов, данные шифруются на устройстве (AES-GCM), сервер хранит только шифротекст.
+
+## Как работает
+
+- **Ввод фразой.** «завтра в 10 созвон» → дата, время и повтор разбираются автоматически.
+- **Повторы** по правилу с исключениями для отдельных дней.
+- **Напоминания.** iPhone: приложение отправляет расписание на 14 дней на сервер, тот шлёт Web Push. Android и Windows: уведомления ставятся локально, сервер не нужен.
+- **Виджет iPhone** через Scriptable (`widgets/DayFlow.js`), скрипт с токеном выдаёт само приложение.
+- **Резервные копии** в файл с контрольной суммой и снимок перед восстановлением.
+
+## Устройство репозитория
+
+| Папка | Что внутри |
+| --- | --- |
+| `app/` | Приложение: React + TypeScript + Vite. `electron/` — оболочка для Windows, `capacitor.config.ts` — для Android |
+| `worker/` | Сервер на Cloudflare Workers + D1: пуши, виджет, зашифрованная синхронизация |
+| `site/` | Сайт о приложении (чистые HTML/CSS) |
+| `widgets/` | Скрипт виджета для Scriptable |
+| `docs/` | Техническое задание |
+
+## Сборка
+
+```bash
+cd app && npm ci
+npm run dev        # в браузере
+npm test           # автотесты
+npm run desktop    # окно Electron
+```
+
+- **Сайт и PWA** выкладываются на GitHub Pages при пуше в `main`.
+- **.exe и .apk** собирает Actions по тегу: `git tag v1.1.0 && git push origin v1.1.0`. Файлы появятся в Releases.
+- Для постоянной подписи .apk (чтобы обновления ставились поверх) добавьте секреты репозитория `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Без них .apk подписывается временным ключом.
+
+## Ограничения
+
+- .exe без цифровой подписи: Windows SmartScreen попросит подтвердить запуск.
+- В Windows и Android напоминания приходят, пока приложение установлено и (для Windows) запущено, можно свёрнутым в трей.

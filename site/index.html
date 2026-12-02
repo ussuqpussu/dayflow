@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DayFlow — ежедневник для телефона и ПК</title>
+<meta name="description" content="Задачи, календарь и напоминания. Работает без интернета, синхронизирует телефон и компьютер с шифрованием. iPhone, Android и Windows.">
+<meta name="theme-color" content="#111113">
+<meta property="og:title" content="DayFlow — ежедневник">
+<meta property="og:description" content="Задачи, календарь и напоминания. Без интернета, без регистрации.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/home.webp">
+<link rel="canonical" href="https://ussuqpussu.github.io/dayflow/about/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" width="28" height="28" alt="">DayFlow</a>
+  <nav><a href="#how">Как работает</a><a href="#get">Скачать</a><a class="nav-app" href="../">Открыть</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Дела на день — <em>в одном списке</em></h1>
+      <p class="lead">Напишите «завтра в 10 созвон», и задача встанет на нужный день с напоминанием. Без регистрации и без интернета.</p>
+      <div class="cta">
+        <a class="btn primary" href="#get">Скачать DayFlow</a>
+        <a class="btn" href="../">Открыть в браузере</a>
+      </div>
+    </div>
+    <figure class="phone hero-phone">
+      <img src="img/home.webp" width="390" height="844" alt="Главный экран DayFlow: сводка дня, неделя и список задач на сегодня">
+    </figure>
+  </section>
+
+  <section class="how" id="how">
+    <h2>Как это устроено</h2>
+
+    <article class="row">
+      <div class="row-text">
+        <h3>Пишете как думаете</h3>
+        <p>Дата, время и повтор берутся из фразы: «каждый понедельник в 9 планёрка». Категорию и напоминание выбираете в той же форме.</p>
+      </div>
+      <figure class="phone small"><img src="img/task.webp" width="390" height="844" loading="lazy" alt="Карточка задачи с временем, напоминанием и кнопками «Выполнить», «Отложить», «Перенести»"></figure>
+    </article>
+
+    <article class="row flip">
+      <div class="row-text">
+        <h3>Напоминания приходят вовремя</h3>
+        <p>На iPhone — пуш с сервера, даже когда приложение закрыто. На Android и в Windows уведомления ставит само устройство, сеть не нужна.</p>
+      </div>
+      <figure class="phone small"><img src="img/calendar.webp" width="390" height="844" loading="lazy" alt="Календарь на месяц с точками в дни задач и списком дел на выбранный день"></figure>
+    </article>
+
+    <article class="row">
+      <div class="row-text">
+        <h3>Данные остаются у вас</h3>
+        <p>Задачи хранятся на устройстве. Для синхронизации телефон и ПК связываются по коду из 24 символов: всё шифруется до отправки, сервер видит только шифротекст.</p>
+      </div>
+      <figure class="phone small"><img src="img/stats.webp" width="390" height="844" loading="lazy" alt="Статистика за неделю: процент выполненного и столбцы по дням"></figure>
+    </article>
+  </section>
+
+  <section class="also">
+    <h2>Ещё внутри</h2>
+    <ul class="bento">
+      <li class="wide"><b>Повторы</b>каждый день, по будням, раз в месяц, с исключениями для одного дня</li>
+      <li><b>Виджет iPhone</b>через Scriptable: задачи на экране «Домой»</li>
+      <li><b>Отложить</b>на 15 минут, час или завтра прямо из задачи</li>
+      <li><b>Статистика</b>за неделю, месяц и год</li>
+      <li><b>Резервные копии</b>в файл с проверкой целостности и автоматические снимки перед восстановлением</li>
+    </ul>
+  </section>
+
+  <section class="get" id="get">
+    <h2>Скачать</h2>
+    <p class="get-note">Одна программа на всех устройствах. Данные между ними переносит синхронизация по коду.</p>
+    <div class="platforms">
+      <div class="pl">
+        <h3>iPhone</h3>
+        <p>Откройте сайт в Safari → «Поделиться» → «На экран Домой». Уведомления работают с iOS 16.4.</p>
+        <a class="btn primary" href="../">Открыть DayFlow</a>
+      </div>
+      <div class="pl">
+        <h3>Android</h3>
+        <p>Файл .apk. При установке разрешите установку из браузера, а для напоминаний — «Будильники и напоминания».</p>
+        <a class="btn primary" href="https://github.com/ussuqpussu/dayflow/releases/latest/download/DayFlow.apk">Скачать .apk</a>
+      </div>
+      <div class="pl">
+        <h3>Windows 10 и 11</h3>
+        <p>Установщик .exe без цифровой подписи: в окне SmartScreen нажмите «Подробнее» → «Выполнить в любом случае».</p>
+        <a class="btn primary" href="https://github.com/ussuqpussu/dayflow/releases/latest/download/DayFlow-Setup.exe">Скачать .exe</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>DayFlow — бесплатно, с открытым кодом.</span>
+  <a href="https://github.com/ussuqpussu/dayflow">Исходный код на GitHub</a>
+</footer>
+<script>
+  // Плавное появление строк «Как это устроено». Без JS и при reduced-motion всё видно сразу.
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.documentElement.classList.add('js')
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -10% 0px' })
+    document.querySelectorAll('.row').forEach((r) => io.observe(r))
+  }
+</script>
+</body>
+</html>

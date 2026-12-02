@@ -7,11 +7,13 @@ import './styles/app.css'
 import { App } from './ui/App'
 import { initAppearance } from './ui/store'
 import { initViewportFix } from './ui/viewport'
+import { nativeKind } from './ui/native'
 
 initAppearance()
 initViewportFix()
 void requestPersistentStorage()
-if ('serviceWorker' in navigator && import.meta.env.PROD) registerSW({ immediate: true })
+// В .exe и .apk файлы уже лежат на устройстве: кэш service worker там не нужен и мешал бы обновлениям.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !nativeKind()) registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#000"/>
-  <!-- Б. «Поток дня»: дуга циферблата, переходящая в галочку; акцентный голубой -->
-  <path d="M760 512 A248 248 0 1 1 640 299" fill="none" stroke="#a8cdff" stroke-width="84" stroke-linecap="round"/>
-  <path d="M398 508 L486 596 L748 334" fill="none" stroke="#a8cdff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

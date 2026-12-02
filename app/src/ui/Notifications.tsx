@@ -1,9 +1,10 @@
 import { catColor } from '../domain/colors'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { NotifySettings } from '../domain/reminders'
 import type { Category } from '../domain/types'
 import { Icon } from './Icon'
+import { nativeKind } from './native'
 import { disablePush, enablePush, pushSupport, readNotify, sendTest, syncSchedule, writeNotify } from './push'
 
 interface Props {
@@ -29,6 +30,9 @@ export function NotificationsScreen({ cats, onBack, notify }: Props) {
   const s = useLiveQuery(() => readNotify(), [])
   const [busy, setBusy] = useState(false)
   const support = pushSupport()
+  // Автозапуск в .exe: напоминания приходят, только пока DayFlow запущен (можно свёрнутым в трей).
+  const [auto, setAuto] = useState(false)
+  useEffect(() => { void window.dayflowDesktop?.getAutostart().then(setAuto) }, [])
   if (!s) return <div className="screen"><div className="empty">Загрузка…</div></div>
 
   const save = async (patch: Partial<NotifySettings>) => {
@@ -63,11 +67,18 @@ export function NotificationsScreen({ cats, onBack, notify }: Props) {
             <Toggle label="Напоминания" on={s.enabled} onChange={(v) => void run(v ? enablePush : disablePush, v ? 'Уведомления включены' : 'Уведомления выключены')} />
           </div>
           {s.enabled && (
-            <button className="mi press" disabled={busy} onClick={() => void run(sendTest, 'Проверка отправлена — уведомление придёт в течение минуты')}>
+            <button className="mi press" disabled={busy} onClick={() => void run(sendTest, nativeKind() ? 'Уведомление придёт через 5 секунд' : 'Проверка отправлена — уведомление придёт в течение минуты')}>
               <span className="ico c" style={{ background: 'var(--c2)' }}><Icon name="check" /></span>
               Прислать проверочное
               <span className="v"><Icon name="right" /></span>
             </button>
+          )}
+          {nativeKind() === 'desktop' && (
+            <div className="mi">
+              Запускать вместе с Windows
+              <span className="sp" />
+              <Toggle label="Запускать вместе с Windows" on={auto} onChange={(v) => void window.dayflowDesktop?.setAutostart(v).then(setAuto)} />
+            </div>
           )}
         </div>
       )}

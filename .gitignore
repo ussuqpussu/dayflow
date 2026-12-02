@@ -5,3 +5,5 @@ dist/
 !.env.example
 # Публичные настройки сборки (адрес сервера и публичный VAPID-ключ) — не секрет.
 !app/.env.production
+release/
+android/
