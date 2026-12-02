@@ -183,7 +183,7 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
         </div>
         {!d.date && <div className="hint">Чтобы поставить напоминание, выберите дату.</div>}
         {err('reminders')}
-        <div className="hint">Уведомления на телефон подключаются отдельным этапом (Web Push). Пока напоминания только сохраняются в задаче.</div>
+        {d.reminders.length > 0 && <div className="hint">Придут на телефон, если включены «Ещё → Уведомления».</div>}
 
         <div className="sect">Категория</div>
         <div className="chips">
@@ -274,7 +274,6 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
             onCancel={() => setAskScope(false)}
           />
         )}
-        {d.date && <div className="hint" style={{ textAlign: 'center', marginTop: 16 }}>Запланировано: {formatRelative(d.date, today)}{d.time ? `, ${d.time}` : ''}</div>}
       </div>
     </>
   )

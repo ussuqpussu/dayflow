@@ -1,7 +1,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { background: var(--bg); color: var(--label); font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
-html { -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
-body { min-height: 100dvh; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; }
+/* Горизонтальный обрез — на контейнере, а не на body: overflow у body на iPhone сдвигает «прибитые» к низу панели. */
+main { overflow-x: clip; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 input, textarea, select { font: inherit; color: inherit; }
 svg { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -40,7 +42,7 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 .search input::placeholder { color: var(--label-2); }
 .round { width: 46px; height: 46px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; position: relative; color: var(--accent); flex: none; }
 .round svg { width: 22px; height: 22px; }
-.badge { position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--st-late); color: #fff; font: 700 11px/18px var(--font-text); text-align: center; padding: 0 5px; border: 2px solid var(--bg); }
+.badge { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--st-late); color: #fff; font: 700 11px/18px var(--font-text); text-align: center; padding: 0 5px; border: 2px solid var(--bg); }
 
 .hero .date { font: 600 15px var(--font-text); color: var(--label-2); }
 .hero .hi { font: 800 28px/1.15 var(--font-rounded); margin: 4px 0 14px; }
@@ -285,3 +287,39 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 .toggle::after { content: ''; position: absolute; left: 22px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: left 0.2s var(--ease); }
 .toggle.off { background: var(--surface-3); }
 .toggle.off::after { left: 2px; }
+
+/* Страховка от полосы под панелью и шторкой: фон продлевается ниже края экрана. */
+.tabbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: inherit; }
+.sheet { box-shadow: 0 120px 0 0 var(--surface); }
+:root[data-theme='light'] .sheet { box-shadow: 0 120px 0 0 var(--bg); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet { box-shadow: 0 120px 0 0 var(--bg); } }
+
+/* ===== Анимации: нажатия, переключение вкладок, появление экранов ===== */
+.btn, .pill, .act, .round, .fab, .day, .mc b, .chk, .seg button, .mhead button, .wbtn, .swatches button, .toggle, .vbars button {
+  transition: transform 0.18s var(--ease), background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.btn:active, .pill:active, .act:active, .round:active, .day:active, .wbtn:active, .swatches button:active, .vbars button:active, .mhead button:active { transform: scale(0.94); }
+.fab:active { transform: scale(0.9); }
+.fab svg { transition: transform 0.3s var(--ease); }
+.fab:active svg { transform: rotate(90deg); }
+.mc:active b { transform: scale(0.88); }
+.chk:active { transform: scale(0.85); }
+.mi.press:active, .task.press:active { background: var(--fill); }
+
+/* Вкладки нижней панели: иконка «подпрыгивает», подпись и цвет плавно меняются. */
+.tab { transition: color 0.2s; }
+.tab svg { transition: transform 0.25s var(--ease); }
+.tab:active svg { transform: scale(0.85); }
+.tab.on svg { animation: tabpop 0.42s var(--ease); }
+@keyframes tabpop { 0% { transform: scale(0.75); } 55% { transform: scale(1.18) translateY(-2px); } 100% { transform: scale(1); } }
+
+/* Отметка выполнения: галочка «выскакивает». */
+.chk.done svg { animation: checkpop 0.35s var(--ease); }
+@keyframes checkpop { 0% { transform: scale(0); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* Экран появляется мягко при смене вкладки или открытии задачи. */
+.screen { animation: screenin 0.28s var(--ease); }
+@keyframes screenin { from { opacity: 0; transform: translateY(8px); } }
+
+/* Счётчики на бейджах «впрыгивают». */
+.badge { animation: checkpop 0.3s var(--ease); }
