@@ -6,8 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 // На GitHub Pages сайт живёт в подпапке репозитория: BASE_PATH=/dayflow/
 const base = process.env.BASE_PATH ?? '/'
 
+// Версия для экрана «О приложении»: номер из package.json и дата сборки.
+import pkg from './package.json' with { type: 'json' }
+const version = `${pkg.version} от ${new Date().toISOString().slice(0, 10)}`
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     VitePWA({

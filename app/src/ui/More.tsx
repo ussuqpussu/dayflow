@@ -78,7 +78,7 @@ export function More(props: Props) {
         {mi('bell', 'var(--st-late)', 'Уведомления', null, 'notify')}
         {mi('down', 'var(--c3)', 'Резервные копии', null, 'backup')}
         {mi('theme', 'var(--c2)', 'Оформление', null, 'look')}
-        {mi('info', 'var(--gray)', 'О приложении', '0.2', 'about')}
+        {mi('info', 'var(--gray)', 'О приложении', __APP_VERSION__.split(' ')[0], 'about')}
       </div>
       <div className="hint">Синхронизация и виджеты появятся здесь на следующих этапах.</div>
     </div>
@@ -216,7 +216,7 @@ function About({ onBack }: { onBack: () => void }) {
     <div className="screen">
       <Back onClick={onBack} title="О приложении" />
       <div className="card" style={{ padding: '6px 16px' }}>
-        <div className="kv"><span className="muted">Версия</span><span>0.2 (этап 2)</span></div>
+        <div className="kv"><span className="muted">Версия</span><span>{__APP_VERSION__}</span></div>
         <div className="kv"><span className="muted">Данные</span><span>на этом устройстве</span></div>
         <div className="kv"><span className="muted">Защита от автоочистки</span><span>{persist === null ? '…' : persist ? 'включена' : 'нет'}</span></div>
         <div className="kv"><span className="muted">Установлено на экран «Домой»</span><span>{standalone ? 'да' : 'нет'}</span></div>
