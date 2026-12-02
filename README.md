@@ -36,7 +36,7 @@ npm run desktop    # окно Electron
 ```
 
 - **Сайт и PWA** выкладываются на GitHub Pages при пуше в `main`.
-- **.exe и .apk** собирает Actions по тегу: `git tag v1.1.0 && git push origin v1.1.0`. Файлы появятся в Releases.
+- **.exe и .apk** собирает Actions при каждом изменении `app/` в `main` и кладёт в релиз `v<версия из app/package.json>`. Новая версия — поднять `version`.
 - Для постоянной подписи .apk (чтобы обновления ставились поверх) добавьте секреты репозитория `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`. Без них .apk подписывается временным ключом.
 
 ## Ограничения
