@@ -10,7 +10,11 @@ const base = process.env.BASE_PATH ?? '/'
 import pkg from './package.json' with { type: 'json' }
 const version = `${pkg.version} от ${new Date().toISOString().slice(0, 10)}`
 
+// Сборка для Windows 7 (Electron 22) задаёт VITE_TARGET=chrome108, чтобы код работал на старом движке.
+const target = process.env.VITE_TARGET
+
 export default defineConfig({
+  build: target ? { target, cssTarget: target } : {},
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [

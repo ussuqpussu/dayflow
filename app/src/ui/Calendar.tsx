@@ -1,4 +1,5 @@
 import { catColor } from '../domain/colors'
+import { mix } from './mix'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, formatLong, nowTime, parseLocalDate, plural, toLocalDate, weekdayShort } from '../domain/dates'
 import { expandRange, type Item } from '../domain/expand'
@@ -265,7 +266,7 @@ function Week({ tasks, occs, sel, today, now, color, onOpen, onCreate, onDayOpen
                   top: ((s - W_FROM * 60) / 60) * HOUR_H + 1,
                   height: Math.max(((e - s) / 60) * HOUR_H - 2, 16),
                   borderColor: color(t),
-                  background: `color-mix(in srgb, ${color(t)} 22%, transparent)`,
+                  background: mix(color(t), 22),
                   opacity: t.status === 'done' ? 0.55 : 1,
                   textDecoration: t.status === 'done' ? 'line-through' : undefined,
                 }}>
@@ -375,7 +376,7 @@ function Day({ tasks, occs, sel, today, now, color, onOpen, onCreate, row }: Gri
                     top: (s / 60) * D_HOUR + 2,
                     height: Math.max((Math.min(dur, 24 * 60 - s) / 60) * D_HOUR - 4, 26),
                     borderColor: color(t),
-                    background: `color-mix(in srgb, ${color(t)} 22%, var(--surface))`,
+                    background: mix(color(t), 22, 'var(--surface)'),
                     opacity: t.status === 'done' ? 0.6 : 1,
                   }}>
                   <span style={{ textDecoration: t.status === 'done' ? 'line-through' : undefined }}>{t.title}</span>

@@ -130,6 +130,25 @@ export function App() {
     )
   }
 
+  // Клавиши на ПК: Ctrl+N — новая задача, Ctrl+1…4 — разделы. Не мешают вводу в открытой шторке.
+  useEffect(() => {
+    const tabs: Tab[] = ['home', 'cal', 'stats', 'more']
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('.sheet')) return
+      const k = e.key.toLowerCase()
+      if (k === 'n' || k === 'т') {
+        e.preventDefault()
+        setSheet({ ref: null, preset: { date: today } })
+      } else if (['1', '2', '3', '4'].includes(k)) {
+        e.preventDefault()
+        setOpen(null)
+        setTab(tabs[Number(k) - 1])
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [today])
+
   if (!tasks || !occs) return <div className="screen"><div className="empty">Загрузка…</div></div>
 
   const opened = resolve(open)
@@ -173,13 +192,15 @@ export function App() {
 
   const sheetItem = sheet?.ref ? resolve(sheet.ref) : null
 
+
   return (
     <>
       <main>{content}</main>
       <nav className="tabbar" aria-label="Разделы">
+        <div className="side-brand" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={28} height={28} />DayFlow</div>
         {tabBtn('home', 'list', 'Главная')}
         {tabBtn('cal', 'cal', 'Календарь')}
-        <button className="fab" aria-label="Новая задача" onClick={() => setSheet({ ref: null, preset: { date: today } })}><Icon name="plus" /></button>
+        <button className="fab" aria-label="Новая задача" onClick={() => setSheet({ ref: null, preset: { date: today } })}><Icon name="plus" /><span className="fab-l">Новая задача</span><kbd>Ctrl+N</kbd></button>
         {tabBtn('stats', 'chart', 'Статистика')}
         {tabBtn('more', 'dots', 'Ещё')}
       </nav>

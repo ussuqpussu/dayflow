@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { mix } from './mix'
 import { useRef, useState } from 'react'
 import { createBackupRepo } from '../db/backupRepo'
 import { db } from '../db/db'
@@ -199,7 +200,7 @@ export function BackupScreen({ onBack, notify }: Props) {
                   <div className="kv"><span className="muted">Проверка файла</span><span style={{ color: 'var(--tx-done)' }}>пройдена</span></div>
                 </div>
                 {check.warnings.map((w) => <div key={w} className="warn"><Icon name="warn" />{w}</div>)}
-                <div className="warn" style={{ background: 'color-mix(in srgb, var(--st-late) 14%, transparent)', color: 'var(--tx-late)' }}>
+                <div className="warn" style={{ background: mix('var(--st-late)', 14), color: 'var(--tx-late)' }}>
                   <Icon name="warn" />Все текущие задачи будут заменены задачами из копии. Перед этим я сохраню снимок, и его можно будет вернуть.
                 </div>
                 <div className="gap" />

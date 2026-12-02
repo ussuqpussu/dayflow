@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { mix } from './mix'
 import { addDays, formatDuration, formatRelative, nowTime, toLocalDate } from '../domain/dates'
 import type { Item } from '../domain/expand'
 import { describeRule } from '../domain/recurrence'
@@ -120,7 +121,7 @@ export function TaskDetails({ item: t, cat, occs, today, now, fromPush, onBack, 
         {t.deletedAt === null && <button className="link" style={{ fontSize: 17 }} onClick={onEdit}>Изменить</button>}
       </div>
       <div style={{ padding: '4px 4px 0' }}>
-        <span className="status-chip" style={{ background: `color-mix(in srgb, ${status.c} 16%, transparent)`, color: status.tx }}>
+        <span className="status-chip" style={{ background: mix(status.c, 16), color: status.tx }}>
           <i style={{ background: status.c }} />{status.text}
         </span>
         <h1 style={{ margin: '10px 0 6px', fontSize: 28, overflowWrap: 'anywhere' }}>{t.title}</h1>
