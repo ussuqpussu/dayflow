@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react'
 import { db } from '../db/db'
 import { createRepo } from '../db/repo'
 import { toLocalDate } from '../domain/dates'
-import type { Category, Task, TaskEvent } from '../domain/types'
+import type { Category, Occurrence, Task, TaskEvent } from '../domain/types'
 
 export const repo = createRepo(db)
 
 /** Все задачи из базы; обновляются сами при любом изменении. undefined — база ещё открывается. */
 export function useTasks(): Task[] | undefined {
   return useLiveQuery(() => db.tasks.toArray(), [])
+}
+
+export function useOccurrences(): Occurrence[] | undefined {
+  return useLiveQuery(() => db.occurrences.toArray(), [])
 }
 
 export function useCategories(): Category[] {

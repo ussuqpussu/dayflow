@@ -23,6 +23,7 @@ function task(p: Partial<Task>): Task {
     reminders: [],
     subtasks: [],
     links: [],
+    repeat: null,
     timeZone: 'Europe/Moscow',
     createdAt: 1,
     updatedAt: 1,

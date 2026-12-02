@@ -1,4 +1,5 @@
 import { diffDays, isValidLocalDate, isValidLocalTime, nowTime } from './dates'
+import { validateRule, type RepeatRule } from './recurrence'
 import { PRIORITY_RANK, type LocalDate, type Priority, type Subtask, type Task } from './types'
 
 /** Поля, которые пользователь заполняет в форме. */
@@ -15,6 +16,7 @@ export interface TaskDraft {
   reminders: number[]
   subtasks: Subtask[]
   links: string[]
+  repeat: RepeatRule | null
 }
 
 export function emptyDraft(partial: Partial<TaskDraft> = {}): TaskDraft {
@@ -31,16 +33,23 @@ export function emptyDraft(partial: Partial<TaskDraft> = {}): TaskDraft {
     reminders: [],
     subtasks: [],
     links: [],
+    repeat: null,
     ...partial,
   }
 }
 
 export function draftFromTask(t: Task): TaskDraft {
   const { title, note, date, time, startDate, durationMin, deadline, categoryId, priority, reminders, subtasks, links } = t
-  return { title, note, date, time, startDate, durationMin, deadline, categoryId, priority, reminders: [...reminders], subtasks: subtasks.map((s) => ({ ...s })), links: [...links] }
+  return {
+    title, note, date, time, startDate, durationMin, deadline, categoryId, priority,
+    reminders: [...(reminders ?? [])],
+    subtasks: (subtasks ?? []).map((s) => ({ ...s })),
+    links: [...(links ?? [])],
+    repeat: t.repeat ? { ...t.repeat, weekdays: [...t.repeat.weekdays], end: { ...t.repeat.end } } : null,
+  }
 }
 
-export type DraftField = 'title' | 'date' | 'time' | 'startDate' | 'durationMin' | 'deadline' | 'reminders' | 'links'
+export type DraftField = 'title' | 'date' | 'time' | 'repeat' | 'startDate' | 'durationMin' | 'deadline' | 'reminders' | 'links'
 export type DraftErrors = Partial<Record<DraftField, string>>
 
 const MAX_DURATION = 30 * 24 * 60
@@ -64,6 +73,10 @@ export function validateDraft(d: TaskDraft): DraftErrors {
   if (d.deadline !== null) {
     if (!isValidLocalDate(d.deadline)) e.deadline = 'Некорректный крайний срок'
     else if (d.startDate && isValidLocalDate(d.startDate) && d.deadline < d.startDate) e.deadline = 'Крайний срок раньше даты начала'
+  }
+  if (d.repeat) {
+    const re = validateRule(d.repeat, d.date)
+    if (re) e.repeat = re
   }
   if (d.reminders.some((r) => !Number.isInteger(r) || r < 0)) e.reminders = 'Некорректное напоминание'
   else if (d.reminders.length && d.date === null) e.reminders = 'Для напоминания нужна дата'

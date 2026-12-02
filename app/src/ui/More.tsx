@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { requestPersistentStorage } from '../db/db'
 import { formatRelative, toLocalDate } from '../domain/dates'
+import { asItem, type Item } from '../domain/expand'
 import { compareTasks } from '../domain/tasks'
 import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
 import { Icon } from './Icon'
@@ -14,8 +15,8 @@ interface Props {
   cats: Category[]
   today: string
   now: Date
-  onToggle: (t: Task) => void
-  onOpen: (t: Task) => void
+  onToggle: (t: Item) => void
+  onOpen: (t: Item) => void
   notify: (text: string, undo?: () => void) => void
 }
 
@@ -33,7 +34,7 @@ export function More(props: Props) {
   const live = tasks.filter((t) => t.deletedAt === null)
   const trash = tasks.filter((t) => t.deletedAt !== null).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
   const archive = live.filter((t) => t.status !== 'active').sort((a, b) => (b.completedAt ?? b.updatedAt) - (a.completedAt ?? a.updatedAt))
-  const row = (t: Task) => <TaskRow key={t.id} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
+  const row = (t: Task) => <TaskRow key={t.id} task={asItem(t)} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
   const back = () => setSub(null)
 
   if (sub === 'all') {

@@ -1,6 +1,7 @@
 import { formatRelative, nowTime } from '../domain/dates'
 import { isOverdue } from '../domain/tasks'
-import type { Category, Task } from '../domain/types'
+import type { Item } from '../domain/expand'
+import type { Category } from '../domain/types'
 import { Icon } from './Icon'
 
 export function CatLabel({ cat }: { cat: Category | undefined }) {
@@ -14,12 +15,12 @@ export function CatLabel({ cat }: { cat: Category | undefined }) {
 }
 
 interface Props {
-  task: Task
+  task: Item
   cat: Category | undefined
   today: string
   now: Date
-  onToggle: (t: Task) => void
-  onOpen: (t: Task) => void
+  onToggle: (t: Item) => void
+  onOpen: (t: Item) => void
 }
 
 /** Строка задачи: кружок выполняет одним нажатием, остальная строка открывает подробности. */
@@ -61,6 +62,7 @@ export function TaskRow({ task: t, cat, today, now, onToggle, onOpen }: Props) {
             </span>
           )}
           {t.reminders.length > 0 && <Icon name="bell" />}
+          {t.repeat && <Icon name="repeat" />}
         </div>
       </div>
       {t.time && !showDate && <div className={`time ${late ? 'late' : ''}`}>{t.time}</div>}

@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react'
 import { addDays, diffDays, formatLong, formatRelative, parseLocalDate, plural, weekdayShort } from '../domain/dates'
 import { compareTasks, groupTasks, matchesQuery, summarizeDay, type GroupKey } from '../domain/tasks'
-import type { Category, Task } from '../domain/types'
+import { expandRange, homeItems, type Item } from '../domain/expand'
+import type { Category, Occurrence, Task } from '../domain/types'
 import { Icon } from './Icon'
 import { TaskRow } from './TaskRow'
 
 interface Props {
   tasks: Task[]
+  occs: Occurrence[]
   cats: Category[]
   today: string
   now: Date
-  onToggle: (t: Task) => void
-  onOpen: (t: Task) => void
+  onToggle: (t: Item) => void
+  onOpen: (t: Item) => void
   onReminders: () => void
 }
 
@@ -33,18 +35,19 @@ function greeting(h: number): string {
   return 'Добрый вечер!'
 }
 
-export function Home({ tasks, cats, today, now, onToggle, onOpen, onReminders }: Props) {
+export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onReminders }: Props) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<GroupKey[]>(readCollapsed)
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
 
+  const items = useMemo(() => homeItems(tasks, occs, today), [tasks, occs, today])
   const visible = useMemo(
-    () => tasks.filter((t) => t.deletedAt === null && matchesQuery(t, query, t.categoryId ? catMap.get(t.categoryId)?.name : undefined)),
-    [tasks, query, catMap],
+    () => items.filter((t) => matchesQuery(t, query, t.categoryId ? catMap.get(t.categoryId)?.name : undefined)),
+    [items, query, catMap],
   )
-  const groups = useMemo(() => groupTasks(visible, today, now), [visible, today, now])
-  const sum = useMemo(() => summarizeDay(tasks, today, now), [tasks, today, now])
+  const groups = useMemo(() => groupTasks(visible, today, now) as { key: GroupKey; title: string; tasks: Item[] }[], [visible, today, now])
+  const sum = useMemo(() => summarizeDay(items, today, now), [items, today, now])
   const reminderCount = useMemo(
     () => tasks.filter((t) => t.deletedAt === null && t.status === 'active' && t.reminders.length > 0 && t.date !== null && t.date >= today).length,
     [tasks, today],
@@ -53,7 +56,8 @@ export function Home({ tasks, cats, today, now, onToggle, onOpen, onReminders }:
   // Лента: неделя с понедельника, в которую попадает сегодня.
   const weekStart = addDays(today, -((parseLocalDate(today).getDay() + 6) % 7))
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-  const countOn = (d: string) => tasks.filter((t) => t.deletedAt === null && t.status !== 'cancelled' && t.date === d).length
+  const weekItems = useMemo(() => expandRange(tasks, occs, weekStart, addDays(weekStart, 6)), [tasks, occs, weekStart])
+  const countOn = (d: string) => weekItems.filter((t) => t.status !== 'cancelled' && t.date === d).length
 
   const toggleGroup = (k: GroupKey) => {
     const next = collapsed.includes(k) ? collapsed.filter((x) => x !== k) : [...collapsed, k]
@@ -65,9 +69,11 @@ export function Home({ tasks, cats, today, now, onToggle, onOpen, onReminders }:
     }
   }
 
-  const row = (t: Task) => <TaskRow key={t.id} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
+  const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
   const pct = sum.total ? Math.round((sum.done / sum.total) * 100) : 0
-  const dayTasks = picked ? visible.filter((t) => t.date === picked && t.status !== 'cancelled').sort(compareTasks) : []
+  const dayTasks = picked
+    ? expandRange(tasks, occs, picked, picked).filter((t) => t.status !== 'cancelled' && matchesQuery(t, query)).sort(compareTasks)
+    : []
 
   return (
     <div className="screen">

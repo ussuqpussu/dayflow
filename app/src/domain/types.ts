@@ -1,3 +1,5 @@
+import type { RepeatRule } from './recurrence'
+
 /** Дата без времени в местном часовом поясе: «2026-12-02». */
 export type LocalDate = string
 /** Время в местном часовом поясе: «15:30». */
@@ -31,6 +33,8 @@ export interface Task {
   reminders: number[]
   subtasks: Subtask[]
   links: string[]
+  /** Правило повторения. null — обычная задача. Дата задачи — первое повторение. */
+  repeat: RepeatRule | null
   /** Часовой пояс, в котором задача создана. */
   timeZone: string
   createdAt: number
@@ -50,6 +54,28 @@ export interface Category {
   builtIn: boolean
 }
 
+/**
+ * Исключение для одного повторения серии: выполнено, пропущено или перенесено/изменено.
+ * Ключ «id задачи|исходная дата» уникален, поэтому одно повторение не может появиться дважды.
+ */
+export interface Occurrence {
+  key: string
+  taskId: string
+  /** Дата повторения по правилу. */
+  originalDate: LocalDate
+  status: 'active' | 'done' | 'skipped'
+  /** Перенос этого повторения. null — по правилу. */
+  date: LocalDate | null
+  time: LocalTime | null
+  /** Правки только этого повторения. */
+  title: string | null
+  note: string | null
+  completedAt: number | null
+  updatedAt: number
+}
+
+export const occKey = (taskId: string, originalDate: LocalDate) => `${taskId}|${originalDate}`
+
 export type TaskEventType =
   | 'created'
   | 'updated'
@@ -59,6 +85,7 @@ export type TaskEventType =
   | 'cancelled'
   | 'deleted'
   | 'restored'
+  | 'skipped'
 
 export interface TaskEvent {
   id?: number
@@ -68,6 +95,8 @@ export interface TaskEvent {
   /** Для переноса: прежняя и новая дата. */
   from?: string | null
   to?: string | null
+  /** Для повторяющихся задач: к какому повторению относится событие. */
+  occurrence?: LocalDate
 }
 
 export const PRIORITIES: { value: Priority; label: string }[] = [

@@ -3,21 +3,26 @@ import { ValidationError } from '../db/repo'
 import { addDays, formatRelative } from '../domain/dates'
 import { uuidv7 } from '../domain/id'
 import { draftFromTask, emptyDraft, validateDraft, type DraftErrors, type DraftField, type TaskDraft } from '../domain/tasks'
-import { PRIORITIES, REMINDER_OPTIONS, type Category, type Task } from '../domain/types'
+import { expandRange, type Item } from '../domain/expand'
+import { describeRule, mondayIndex, type RepeatFreq, type RepeatRule } from '../domain/recurrence'
+import { PRIORITIES, REMINDER_OPTIONS, type Category, type Occurrence, type Task } from '../domain/types'
+import type { Scope } from './actions'
 import { Icon } from './Icon'
+import { ScopeDialog } from './ScopeDialog'
 import { repo } from './store'
 
 interface Props {
-  task: Task | null
+  task: Item | null
   preset?: Partial<TaskDraft>
   cats: Category[]
   tasks: Task[]
+  occs: Occurrence[]
   today: string
   onClose: () => void
   onSaved: (t: Task, created: boolean) => void
 }
 
-const FIELD_ORDER: DraftField[] = ['title', 'date', 'time', 'reminders', 'startDate', 'durationMin', 'deadline', 'links']
+const FIELD_ORDER: DraftField[] = ['title', 'date', 'time', 'repeat', 'reminders', 'startDate', 'durationMin', 'deadline', 'links']
 
 function toMin(t: string): number {
   const [h, m] = t.split(':').map(Number)
@@ -25,12 +30,13 @@ function toMin(t: string): number {
 }
 
 /** Создание и редактирование задачи в нижней шторке. */
-export function TaskSheet({ task, preset, cats, tasks, today, onClose, onSaved }: Props) {
+export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onSaved }: Props) {
   const [d, setD] = useState<TaskDraft>(() => (task ? draftFromTask(task) : emptyDraft(preset)))
   const [errors, setErrors] = useState<DraftErrors>({})
   const [extra, setExtra] = useState(() => !!task && !!(task.startDate || task.durationMin || task.deadline || task.subtasks.length || task.links.length))
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
+  const [askScope, setAskScope] = useState(false)
   const refs = useRef<Partial<Record<DraftField, HTMLElement | null>>>({})
   const set = <K extends keyof TaskDraft>(k: K, v: TaskDraft[K]) => {
     setD((p) => ({ ...p, [k]: v }))
@@ -46,13 +52,13 @@ export function TaskSheet({ task, preset, cats, tasks, today, onClose, onSaved }
     if (!d.date || !d.time) return null
     const start = toMin(d.time)
     const end = start + (d.durationMin ?? 30)
-    return tasks.find((o) => {
-      if (o.id === task?.id || o.deletedAt !== null || o.status !== 'active' || o.date !== d.date || !o.time) return false
+    return expandRange(tasks, occs, d.date, d.date).find((o) => {
+      if (o.key === task?.key || o.status !== 'active' || !o.time) return false
       const os = toMin(o.time)
       const oe = os + (o.durationMin ?? 30)
       return start < oe && os < end
     })
-  }, [d.date, d.time, d.durationMin, tasks, task?.id])
+  }, [d.date, d.time, d.durationMin, tasks, occs, task?.key])
 
   async function save() {
     const e = validateDraft(d)
@@ -68,10 +74,21 @@ export function TaskSheet({ task, preset, cats, tasks, today, onClose, onSaved }
       }
       return
     }
+    if (task?.occ) {
+      setAskScope(true)
+      return
+    }
+    await persist()
+  }
+
+  async function persist(scope?: Scope) {
+    setAskScope(false)
     setBusy(true)
     setFailure('')
     try {
-      const saved = task ? await repo.updateTask(task.id, d) : await repo.createTask(d)
+      const saved = task?.occ && scope
+        ? await repo.editOccurrence(task.id, task.occ.originalDate, d, scope)
+        : task ? await repo.updateTask(task.id, d) : await repo.createTask(d)
       onSaved(saved, !task)
     } catch (err) {
       if (err instanceof ValidationError) setErrors(err.errors)
@@ -142,6 +159,13 @@ export function TaskSheet({ task, preset, cats, tasks, today, onClose, onSaved }
         {overlap && (
           <div className="warn"><Icon name="warn" />Пересекается с «{overlap.title}» в {overlap.time}</div>
         )}
+
+        <div className="sect">Повторение</div>
+        <div ref={reg('repeat')} tabIndex={-1} className={errors.repeat ? 'invalid' : ''}>
+          <RepeatEditor value={d.repeat} anchor={d.date} onChange={(r) => set('repeat', r)} />
+        </div>
+        {err('repeat')}
+        {task?.occ && <div className="hint">Это повторение от {formatRelative(task.occ.originalDate, today)}. При сохранении спрошу, к каким повторениям применить.</div>}
 
         <div className="sect">Напоминания</div>
         <div className={`chips ${errors.reminders ? 'invalid' : ''}`} ref={reg('reminders')} tabIndex={-1}>
@@ -240,8 +264,89 @@ export function TaskSheet({ task, preset, cats, tasks, today, onClose, onSaved }
           </>
         )}
         {failure && <div className="err" role="alert">{failure}</div>}
+        {askScope && (
+          <ScopeDialog
+            title="Изменить повторяющуюся задачу"
+            text="Применить изменения только к этому повторению, к нему и следующим или ко всей серии?"
+            onPick={(sc) => void persist(sc)}
+            onCancel={() => setAskScope(false)}
+          />
+        )}
         {d.date && <div className="hint" style={{ textAlign: 'center', marginTop: 16 }}>Запланировано: {formatRelative(d.date, today)}{d.time ? `, ${d.time}` : ''}</div>}
       </div>
     </>
+  )
+}
+
+const FREQS: { v: RepeatFreq | null; t: string }[] = [
+  { v: null, t: 'Нет' },
+  { v: 'day', t: 'День' },
+  { v: 'week', t: 'Неделя' },
+  { v: 'month', t: 'Месяц' },
+  { v: 'year', t: 'Год' },
+]
+const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const UNIT: Record<RepeatFreq, string> = { day: 'дн.', week: 'нед.', month: 'мес.', year: 'г.' }
+
+/** Настройка повторения: частота, интервал, дни недели, окончание. */
+function RepeatEditor({ value: r, anchor, onChange }: { value: RepeatRule | null; anchor: string | null; onChange: (r: RepeatRule | null) => void }) {
+  const pick = (f: RepeatFreq | null) =>
+    onChange(f ? { freq: f, interval: r?.interval ?? 1, weekdays: f === 'week' ? r?.weekdays ?? [] : [], end: r?.end ?? { type: 'never' } } : null)
+  const anchorWd = anchor ? mondayIndex(anchor) : null
+  return (
+    <div className="tile">
+      <div className="chips">
+        {FREQS.map((f) => (
+          <button key={f.t} className={`pill ${(r?.freq ?? null) === f.v ? 'on' : ''}`} onClick={() => pick(f.v)} disabled={!anchor && f.v !== null}>{f.t}</button>
+        ))}
+      </div>
+      {!anchor && <div className="hint">Чтобы задача повторялась, выберите дату первого повторения.</div>}
+      {r && (
+        <>
+          <div className="row" style={{ marginTop: 12, fontSize: 15 }}>
+            Каждые
+            <input className="fin" type="number" inputMode="numeric" min={1} max={999} style={{ width: 70 }} aria-label="Интервал"
+              value={Number.isNaN(r.interval) ? '' : r.interval} onChange={(e) => onChange({ ...r, interval: e.target.value === '' ? NaN : Number(e.target.value) })} />
+            {UNIT[r.freq]}
+          </div>
+          {r.freq === 'week' && (
+            <div className="chips" style={{ marginTop: 10 }}>
+              {WD.map((w, i) => {
+                const on = r.weekdays.length ? r.weekdays.includes(i) : i === anchorWd
+                return (
+                  <button key={w} className={`pill ${on ? 'on' : ''}`} style={{ width: 40, padding: '7px 0', justifyContent: 'center' }} aria-pressed={on}
+                    onClick={() => {
+                      const cur = r.weekdays.length ? r.weekdays : anchorWd !== null ? [anchorWd] : []
+                      const next = on ? cur.filter((x) => x !== i) : [...cur, i]
+                      onChange({ ...r, weekdays: next.length ? next.sort((a, b) => a - b) : cur })
+                    }}>
+                    {w}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <div className="chips" style={{ marginTop: 12 }}>
+            <button className={`pill ${r.end.type === 'never' ? 'on' : ''}`} onClick={() => onChange({ ...r, end: { type: 'never' } })}>Бессрочно</button>
+            <button className={`pill ${r.end.type === 'until' ? 'on' : ''}`} onClick={() => onChange({ ...r, end: { type: 'until', date: r.end.type === 'until' ? r.end.date : addDays(anchor ?? '', 30) } })}>До даты</button>
+            <button className={`pill ${r.end.type === 'count' ? 'on' : ''}`} onClick={() => onChange({ ...r, end: { type: 'count', count: r.end.type === 'count' ? r.end.count : 10 } })}>Количество</button>
+          </div>
+          {r.end.type === 'until' && (
+            <div className="row" style={{ marginTop: 10, fontSize: 15 }}>
+              Последнее не позже
+              <input className="fin" type="date" value={r.end.date} aria-label="Дата окончания" onChange={(e) => onChange({ ...r, end: { type: 'until', date: e.target.value } })} />
+            </div>
+          )}
+          {r.end.type === 'count' && (
+            <div className="row" style={{ marginTop: 10, fontSize: 15 }}>
+              Всего повторений
+              <input className="fin" type="number" inputMode="numeric" min={1} style={{ width: 80 }} aria-label="Количество повторений"
+                value={Number.isNaN(r.end.count) ? '' : r.end.count} onChange={(e) => onChange({ ...r, end: { type: 'count', count: e.target.value === '' ? NaN : Number(e.target.value) } })} />
+            </div>
+          )}
+          <div className="hint" style={{ marginTop: 10 }}>{describeRule(r, anchor)}</div>
+        </>
+      )}
+    </div>
   )
 }

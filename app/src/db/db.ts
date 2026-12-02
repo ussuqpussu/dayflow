@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { uuidv7 } from '../domain/id'
-import { DEFAULT_CATEGORIES, type Category, type Task, type TaskEvent } from '../domain/types'
+import { DEFAULT_CATEGORIES, type Category, type Occurrence, type Task, type TaskEvent } from '../domain/types'
 
 export interface Setting {
   key: string
@@ -12,6 +12,7 @@ export type DayFlowDB = Dexie & {
   categories: EntityTable<Category, 'id'>
   events: EntityTable<TaskEvent, 'id'>
   settings: EntityTable<Setting, 'key'>
+  occurrences: EntityTable<Occurrence, 'key'>
 }
 
 /**
@@ -26,6 +27,20 @@ export function createDB(name = 'dayflow'): DayFlowDB {
     events: '++id, taskId, at, type',
     settings: 'key',
   })
+  // v2: повторяющиеся задачи. Поле repeat у старых задач = null; исключения повторений — отдельная таблица.
+  db.version(2)
+    .stores({
+      tasks: 'id, status, date, categoryId, deletedAt, updatedAt',
+      categories: 'id, order',
+      events: '++id, taskId, at, type',
+      settings: 'key',
+      occurrences: 'key, taskId, originalDate',
+    })
+    .upgrade(async (tx) => {
+      await tx.table('tasks').toCollection().modify((t: Partial<Task>) => {
+        if (t.repeat === undefined) t.repeat = null
+      })
+    })
   db.on('populate', async (tx) => {
     await tx.table('categories').bulkAdd(DEFAULT_CATEGORIES.map((c) => ({ ...c, id: uuidv7() })))
   })

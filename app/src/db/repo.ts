@@ -1,7 +1,8 @@
 import { deviceTimeZone } from '../domain/dates'
 import { uuidv7 } from '../domain/id'
 import { draftFromTask as draftOf, normalizeDraft, validateDraft, type DraftErrors, type TaskDraft } from '../domain/tasks'
-import type { Category, Task, TaskEvent } from '../domain/types'
+import { endBefore } from '../domain/recurrence'
+import { occKey, type Category, type LocalDate, type Occurrence, type Task, type TaskEvent } from '../domain/types'
 import type { DayFlowDB } from './db'
 
 export class ValidationError extends Error {
@@ -165,7 +166,138 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
     })
   }
 
+  // ===== Повторения =====
+
+  async function getOcc(taskId: string, originalDate: LocalDate): Promise<Occurrence> {
+    const key = occKey(taskId, originalDate)
+    return (
+      (await db.occurrences.get(key)) ?? {
+        key, taskId, originalDate, status: 'active', date: null, time: null, title: null, note: null, completedAt: null, updatedAt: clock(),
+      }
+    )
+  }
+
+  async function mustSeries(taskId: string): Promise<Task> {
+    const t = await mustGet(taskId)
+    if (!t.repeat || !t.date) throw new Error('Задача не повторяется')
+    return t
+  }
+
+  /** Выполнить или вернуть одно повторение. Серия остаётся активной. */
+  async function setOccurrenceDone(taskId: string, originalDate: LocalDate, done: boolean): Promise<void> {
+    await db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+      await mustSeries(taskId)
+      const o = await getOcc(taskId, originalDate)
+      await db.occurrences.put({ ...o, status: done ? 'done' : 'active', completedAt: done ? clock() : null, updatedAt: clock() })
+      await log({ taskId, type: done ? 'completed' : 'reopened', occurrence: originalDate })
+    })
+  }
+
+  /** Пропустить одно повторение. Его можно вернуть через restoreOccurrence. */
+  async function skipOccurrence(taskId: string, originalDate: LocalDate): Promise<void> {
+    await db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+      await mustSeries(taskId)
+      const o = await getOcc(taskId, originalDate)
+      await db.occurrences.put({ ...o, status: 'skipped', updatedAt: clock() })
+      await log({ taskId, type: 'skipped', occurrence: originalDate })
+    })
+  }
+
+  /** Вернуть повторение к правилу: снять пропуск, выполнение, перенос и правки. */
+  async function restoreOccurrence(taskId: string, originalDate: LocalDate): Promise<void> {
+    await db.transaction('rw', db.occurrences, db.events, async () => {
+      await db.occurrences.delete(occKey(taskId, originalDate))
+      await log({ taskId, type: 'restored', occurrence: originalDate })
+    })
+  }
+
+  /** Перенести одно повторение. Остальные остаются по расписанию. */
+  async function moveOccurrence(taskId: string, originalDate: LocalDate, date: LocalDate, time: string | null): Promise<void> {
+    await db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+      const t = await mustSeries(taskId)
+      const o = await getOcc(taskId, originalDate)
+      const fromWhen = fmt({ date: o.date ?? originalDate, time: o.time ?? t.time })
+      await db.occurrences.put({ ...o, date: date === originalDate ? null : date, time: time === t.time ? null : time, updatedAt: clock() })
+      await log({ taskId, type: 'rescheduled', from: fromWhen, to: fmt({ date, time }), occurrence: originalDate })
+    })
+  }
+
+  /**
+   * Изменить повторение.
+   * this — только это повторение (дата, время, название, заметка);
+   * following — серия делится: старая заканчивается до этой даты, с неё начинается новая с правками;
+   * all — меняется вся серия.
+   */
+  async function editOccurrence(taskId: string, originalDate: LocalDate, draft: TaskDraft, scope: 'this' | 'following' | 'all'): Promise<Task> {
+    const errors = validateDraft(draft)
+    if (Object.keys(errors).length) throw new ValidationError(errors)
+    const d = normalizeDraft(draft)
+    const t = await mustSeries(taskId)
+    if (scope === 'all' || (scope === 'following' && originalDate <= t.date!)) {
+      // Якорь серии не сдвигаем при правке «всей серии» из повторения: иначе съедут все исключения.
+      return updateTask(taskId, scope === 'all' ? { ...d, date: t.date } : d)
+    }
+    if (scope === 'this') {
+      await db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+        const o = await getOcc(taskId, originalDate)
+        const date = d.date ?? originalDate
+        const moved = date !== (o.date ?? originalDate) || d.time !== (o.time ?? t.time)
+        await db.occurrences.put({
+          ...o,
+          date: date === originalDate ? null : date,
+          time: d.time === t.time ? null : d.time,
+          title: d.title === t.title ? null : d.title,
+          note: d.note === t.note ? null : d.note,
+          updatedAt: clock(),
+        })
+        if (moved) await log({ taskId, type: 'rescheduled', from: fmt({ date: o.date ?? originalDate, time: o.time ?? t.time }), to: fmt({ date, time: d.time }), occurrence: originalDate })
+        else await log({ taskId, type: 'updated', occurrence: originalDate })
+      })
+      return t
+    }
+    // following: старая серия до этой даты, новая — с этой даты.
+    return db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+      const now = clock()
+      await db.tasks.put({ ...t, repeat: endBefore(t.repeat!, t.date!, originalDate), updatedAt: now, version: t.version + 1 })
+      await log({ taskId, type: 'updated' })
+      // Исключения с этой даты и позже относились к старой серии — убираем их.
+      await db.occurrences.where('taskId').equals(taskId).filter((o) => o.originalDate >= originalDate).delete()
+      const created: Task = {
+        ...d,
+        date: d.date ?? originalDate,
+        id: uuidv7(now),
+        status: 'active',
+        timeZone: t.timeZone,
+        createdAt: now,
+        updatedAt: now,
+        completedAt: null,
+        deletedAt: null,
+        version: 1,
+      }
+      await db.tasks.add(created)
+      await log({ taskId: created.id, type: 'created' })
+      return created
+    })
+  }
+
+  /** Удалить повторение: только это (пропуск), это и последующие (серия заканчивается раньше) или всю серию (в корзину). */
+  async function deleteOccurrence(taskId: string, originalDate: LocalDate, scope: 'this' | 'following' | 'all'): Promise<void> {
+    const t = await mustSeries(taskId)
+    if (scope === 'all' || (scope === 'following' && originalDate <= t.date!)) return deleteTask(taskId)
+    if (scope === 'this') return skipOccurrence(taskId, originalDate)
+    await db.transaction('rw', db.tasks, db.events, async () => {
+      await db.tasks.put({ ...t, repeat: endBefore(t.repeat!, t.date!, originalDate), updatedAt: clock(), version: t.version + 1 })
+      await log({ taskId, type: 'deleted', occurrence: originalDate })
+    })
+  }
+
   return {
+    setOccurrenceDone,
+    skipOccurrence,
+    restoreOccurrence,
+    moveOccurrence,
+    editOccurrence,
+    deleteOccurrence,
     createTask,
     updateTask,
     setDone,
