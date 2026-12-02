@@ -45,7 +45,7 @@ self.addEventListener('push', (event) => {
   // Каждый пуш обязан показать уведомление: за «тихие» пуши iOS отзывает подписку.
   event.waitUntil(
     Promise.all([
-      self.registration.showNotification(p.title, { body: p.body, tag: p.tag, icon: 'pwa-192x192.png', data: { url: p.url } }),
+      self.registration.showNotification(p.title, { body: p.body, tag: p.tag, icon: 'icon-192-v3.png', data: { url: p.url } }),
       p.badge ? nav.setAppBadge?.(p.badge).catch(() => undefined) : Promise.resolve(),
     ]),
   )

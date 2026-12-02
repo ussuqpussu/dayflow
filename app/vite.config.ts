@@ -21,7 +21,7 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['icon.svg', 'apple-touch-icon-v3.png'],
       manifest: {
         id: base,
         name: 'DayFlow — ежедневник',
@@ -36,9 +36,9 @@ export default defineConfig({
         theme_color: '#000000',
         categories: ['productivity'],
         icons: [
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-192-v3.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512-v3.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512-v3.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       injectManifest: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'] },
