@@ -1,0 +1,153 @@
+import { useMemo, useState } from 'react'
+import { addDays, diffDays, formatLong, formatRelative, parseLocalDate, plural, weekdayShort } from '../domain/dates'
+import { compareTasks, groupTasks, matchesQuery, summarizeDay, type GroupKey } from '../domain/tasks'
+import type { Category, Task } from '../domain/types'
+import { Icon } from './Icon'
+import { TaskRow } from './TaskRow'
+
+interface Props {
+  tasks: Task[]
+  cats: Category[]
+  today: string
+  now: Date
+  onToggle: (t: Task) => void
+  onOpen: (t: Task) => void
+  onReminders: () => void
+}
+
+const COLLAPSE_KEY = 'dayflow.collapsed'
+
+function readCollapsed(): GroupKey[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+
+function greeting(h: number): string {
+  if (h < 5) return 'Доброй ночи!'
+  if (h < 12) return 'Доброе утро!'
+  if (h < 18) return 'Добрый день!'
+  return 'Добрый вечер!'
+}
+
+export function Home({ tasks, cats, today, now, onToggle, onOpen, onReminders }: Props) {
+  const [query, setQuery] = useState('')
+  const [picked, setPicked] = useState<string | null>(null)
+  const [collapsed, setCollapsed] = useState<GroupKey[]>(readCollapsed)
+  const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
+
+  const visible = useMemo(
+    () => tasks.filter((t) => t.deletedAt === null && matchesQuery(t, query, t.categoryId ? catMap.get(t.categoryId)?.name : undefined)),
+    [tasks, query, catMap],
+  )
+  const groups = useMemo(() => groupTasks(visible, today, now), [visible, today, now])
+  const sum = useMemo(() => summarizeDay(tasks, today, now), [tasks, today, now])
+  const reminderCount = useMemo(
+    () => tasks.filter((t) => t.deletedAt === null && t.status === 'active' && t.reminders.length > 0 && t.date !== null && t.date >= today).length,
+    [tasks, today],
+  )
+
+  // Лента: неделя с понедельника, в которую попадает сегодня.
+  const weekStart = addDays(today, -((parseLocalDate(today).getDay() + 6) % 7))
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+  const countOn = (d: string) => tasks.filter((t) => t.deletedAt === null && t.status !== 'cancelled' && t.date === d).length
+
+  const toggleGroup = (k: GroupKey) => {
+    const next = collapsed.includes(k) ? collapsed.filter((x) => x !== k) : [...collapsed, k]
+    setCollapsed(next)
+    try {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next))
+    } catch {
+      /* без сохранения */
+    }
+  }
+
+  const row = (t: Task) => <TaskRow key={t.id} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
+  const pct = sum.total ? Math.round((sum.done / sum.total) * 100) : 0
+  const dayTasks = picked ? visible.filter((t) => t.date === picked && t.status !== 'cancelled').sort(compareTasks) : []
+
+  return (
+    <div className="screen">
+      <div className="topbar">
+        <label className="search">
+          <Icon name="search" />
+          <span className="sr">Поиск задач</span>
+          <input type="search" placeholder="Поиск задач" value={query} onChange={(e) => setQuery(e.target.value)} enterKeyHint="search" />
+        </label>
+        <button className="round" aria-label={`Напоминания: ${reminderCount}`} onClick={onReminders}>
+          <Icon name="bell" />
+          {reminderCount > 0 && <span className="badge">{reminderCount}</span>}
+        </button>
+      </div>
+
+      {!query && (
+        <>
+          <div className="card hero" style={{ marginTop: 12 }}>
+            <div className="date">{formatLong(today)}</div>
+            <div className="hi">
+              {greeting(now.getHours())}
+              <br />
+              {sum.total ? `Сегодня ${sum.total} ${plural(sum.total, ['задача', 'задачи', 'задач'])}` : 'На сегодня задач нет'}
+            </div>
+            <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Выполнено за день">
+              <i style={{ width: `${pct}%` }} />
+            </div>
+            <div className="stats4">
+              <div className="tile"><b>{sum.total}</b><span>всего</span></div>
+              <div className="tile"><b style={{ color: 'var(--tx-done)' }}>{sum.done}</b><span>готово</span></div>
+              <div className="tile"><b>{sum.left}</b><span>осталось</span></div>
+              <div className="tile"><b style={{ color: sum.overdue ? 'var(--tx-late)' : undefined }}>{sum.overdue}</b><span>просроч.</span></div>
+            </div>
+          </div>
+
+          <div className="strip">
+            {days.map((d) => {
+              const n = countOn(d)
+              const on = picked ? picked === d : d === today
+              return (
+                <button key={d} className={`day ${on ? 'on' : ''}`} onClick={() => setPicked(picked === d || d === today ? null : d)} aria-pressed={on} aria-label={`${formatRelative(d, today)}: ${n} ${plural(n, ['задача', 'задачи', 'задач'])}`}>
+                  <small>{weekdayShort(d)}</small>
+                  <b>{parseLocalDate(d).getDate()}</b>
+                  <div className="dots">{Array.from({ length: Math.min(n, 3) }, (_, i) => <i key={i} />)}</div>
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
+
+      {picked && !query ? (
+        <>
+          <button className="ghead" onClick={() => setPicked(null)}>
+            <h2>{formatLong(picked)}</h2>
+            <span className="n">{dayTasks.length}</span>
+            <span className="chev link" style={{ fontSize: 15 }}>{diffDays(today, picked) !== 0 ? 'Сегодня' : ''}</span>
+          </button>
+          {dayTasks.length ? <div className="list">{dayTasks.map(row)}</div> : <div className="empty">На этот день задач нет</div>}
+        </>
+      ) : groups.length === 0 ? (
+        <div className="empty">
+          <b>{query ? 'Ничего не найдено' : 'Задач пока нет'}</b>
+          {query ? 'Попробуйте другое слово' : 'Нажмите «+», чтобы добавить первую'}
+        </div>
+      ) : (
+        groups.map((g) => {
+          const closed = collapsed.includes(g.key) && !query
+          return (
+            <section key={g.key}>
+              <button className={`ghead ${closed ? 'closed' : ''}`} onClick={() => toggleGroup(g.key)} aria-expanded={!closed}>
+                <h2 className={g.key === 'overdue' ? 'red' : ''}>{g.title}</h2>
+                <span className="n">{g.tasks.length}</span>
+                <span className="chev"><Icon name="chev" /></span>
+              </button>
+              {!closed && <div className="list">{g.tasks.map(row)}</div>}
+            </section>
+          )
+        })
+      )}
+    </div>
+  )
+}

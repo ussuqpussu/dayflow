@@ -1,0 +1,113 @@
+/*
+ * Дизайн-токены DayFlow. Две темы, акцент выбирается атрибутом data-accent на <html>.
+ * Плоские непрозрачные карточки, без стекла и теней. Все цвета только через переменные.
+ * Тема: data-theme="light" | "dark", без атрибута — как в системе.
+ */
+:root {
+  --font-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --font-rounded: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --r-card: 26px;
+  --r-tile: 18px;
+  --r-icon: 11px;
+  --r-pill: 999px;
+  --r-sheet: 30px;
+  --m: 16px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 70px;
+}
+
+/* Палитры акцента: -d для тёмной темы, -l для светлой (темнее, контраст к фону ≥ 4.5:1). */
+:root,
+:root[data-accent='sky'] {
+  --p-accent-d: #a8cdff; --p-on-d: #042c53; --p-tint-d: rgba(168, 205, 255, 0.14);
+  --p-accent-l: #1d4ed8; --p-on-l: #ffffff; --p-tint-l: rgba(29, 78, 216, 0.12);
+  --p-g1-d: #1d4ed8; --p-g2-d: #3e8ed0; --p-g1-l: #1e40af; --p-g2-l: #2f6fa8;
+}
+:root[data-accent='peach'] {
+  --p-accent-d: #ffb4a2; --p-on-d: #3a1408; --p-tint-d: rgba(255, 180, 162, 0.14);
+  --p-accent-l: #c02a52; --p-on-l: #ffffff; --p-tint-l: rgba(192, 42, 82, 0.12);
+  --p-g1-d: #d9486f; --p-g2-d: #e98b4f; --p-g1-l: #c02a52; --p-g2-l: #d4703a;
+}
+:root[data-accent='mint'] {
+  --p-accent-d: #7ee0c3; --p-on-d: #04342c; --p-tint-d: rgba(126, 224, 195, 0.14);
+  --p-accent-l: #0f766e; --p-on-l: #ffffff; --p-tint-l: rgba(15, 118, 110, 0.12);
+  --p-g1-d: #0f766e; --p-g2-d: #19a98c; --p-g1-l: #0b5f59; --p-g2-l: #127f6b;
+}
+:root[data-accent='dusk'] {
+  --p-accent-d: #d8b4fe; --p-on-d: #26215c; --p-tint-d: rgba(216, 180, 254, 0.14);
+  --p-accent-l: #6d28d9; --p-on-l: #ffffff; --p-tint-l: rgba(109, 40, 217, 0.12);
+  --p-g1-d: #6d28d9; --p-g2-d: #b429c7; --p-g1-l: #5b21b6; --p-g2-l: #94229f;
+}
+:root[data-accent='lime'] {
+  --p-accent-d: #d4f46a; --p-on-d: #173404; --p-tint-d: rgba(212, 244, 106, 0.14);
+  --p-accent-l: #3f6212; --p-on-l: #ffffff; --p-tint-l: rgba(63, 98, 18, 0.12);
+  --p-g1-d: #3f6212; --p-g2-d: #6ba31a; --p-g1-l: #365314; --p-g2-l: #587f16;
+}
+:root[data-accent='garnet'] {
+  --p-accent-d: #ff9aa2; --p-on-d: #3d0713; --p-tint-d: rgba(255, 154, 162, 0.14);
+  --p-accent-l: #9f1239; --p-on-l: #ffffff; --p-tint-l: rgba(159, 18, 57, 0.12);
+  --p-g1-d: #9f1239; --p-g2-d: #e11d48; --p-g1-l: #8d0f33; --p-g2-l: #be123c;
+}
+:root[data-accent='ocean'] {
+  --p-accent-d: #7fd7e8; --p-on-d: #04303a; --p-tint-d: rgba(127, 215, 232, 0.14);
+  --p-accent-l: #0e7490; --p-on-l: #ffffff; --p-tint-l: rgba(14, 116, 144, 0.12);
+  --p-g1-d: #0e7490; --p-g2-d: #1fa3a3; --p-g1-l: #0b5c73; --p-g2-l: #137f7f;
+}
+:root[data-accent='sand'] {
+  --p-accent-d: #e8c39e; --p-on-d: #3a2412; --p-tint-d: rgba(232, 195, 158, 0.14);
+  --p-accent-l: #8a5a2b; --p-on-l: #ffffff; --p-tint-l: rgba(138, 90, 43, 0.12);
+  --p-g1-d: #8a5a2b; --p-g2-d: #c98b4b; --p-g1-l: #7a4d22; --p-g2-l: #a5703a;
+}
+:root[data-accent='graphite'] {
+  --p-accent-d: #d8d8dd; --p-on-d: #1c1c1e; --p-tint-d: rgba(216, 216, 221, 0.14);
+  --p-accent-l: #4b4b52; --p-on-l: #ffffff; --p-tint-l: rgba(75, 75, 82, 0.12);
+  --p-g1-d: #4b4b52; --p-g2-d: #7b7b85; --p-g1-l: #3a3a40; --p-g2-l: #616169;
+}
+
+/* Светлая тема: системная (если не выбрана тёмная вручную) и выбранная вручную. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --bg: #f2f2f7; --surface: #ffffff; --surface-2: #f0f0f5; --surface-3: #e3e3e8;
+    --label: #0b0b0f; --label-2: #6e6e73; --label-3: #aeaeb2; --sep: rgba(60, 60, 67, 0.12);
+    --fill: rgba(118, 118, 128, 0.12); --dim: rgba(0, 0, 0, 0.32);
+    --st-done: #1fa855; --st-wait: #e8a100; --st-late: #e5342a;
+    --tx-done: #1a7f37; --tx-wait: #8a6100; --tx-late: #d70015;
+    --pr-urgent: #d70015; --pr-high: #b25000;
+    --c1: #c2410c; --c2: #2563eb; --c3: #1a7f37; --c4: #a16207; --c5: #7c3aed; --c6: #be185d; --c7: #0e7490; --gray: #6e6e73;
+    --accent: var(--p-accent-l); --on-accent: var(--p-on-l); --tint: var(--p-tint-l);
+    --g1: var(--p-g1-l); --g2: var(--p-g2-l);
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2f7; --surface: #ffffff; --surface-2: #f0f0f5; --surface-3: #e3e3e8;
+  --label: #0b0b0f; --label-2: #6e6e73; --label-3: #aeaeb2; --sep: rgba(60, 60, 67, 0.12);
+  --fill: rgba(118, 118, 128, 0.12); --dim: rgba(0, 0, 0, 0.32);
+  --st-done: #1fa855; --st-wait: #e8a100; --st-late: #e5342a;
+  --tx-done: #1a7f37; --tx-wait: #8a6100; --tx-late: #d70015;
+  --pr-urgent: #d70015; --pr-high: #b25000;
+  --c1: #c2410c; --c2: #2563eb; --c3: #1a7f37; --c4: #a16207; --c5: #7c3aed; --c6: #be185d; --c7: #0e7490; --gray: #6e6e73;
+  --accent: var(--p-accent-l); --on-accent: var(--p-on-l); --tint: var(--p-tint-l);
+  --g1: var(--p-g1-l); --g2: var(--p-g2-l);
+}
+
+/* Тёмная тема — значения по умолчанию; идёт последней, чтобы data-theme='dark' перебивал системную светлую. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
+  --label: #ffffff; --label-2: #8e8e93; --label-3: #636366; --sep: rgba(255, 255, 255, 0.08);
+  --fill: rgba(118, 118, 128, 0.24); --dim: rgba(0, 0, 0, 0.6);
+  --st-done: #30d158; --st-wait: #ffd60a; --st-late: #ff453a;
+  --tx-done: #30d158; --tx-wait: #ffd60a; --tx-late: #ff6961;
+  --pr-urgent: #ff6961; --pr-high: #ffb340;
+  --c1: #ffb4a2; --c2: #5e9cff; --c3: #30d158; --c4: #ffd60a; --c5: #bf8cff; --c6: #ff6f91; --c7: #6fd3d6; --gray: #8e8e93;
+  --accent: var(--p-accent-d); --on-accent: var(--p-on-d); --tint: var(--p-tint-d);
+  --g1: var(--p-g1-d); --g2: var(--p-g2-d);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

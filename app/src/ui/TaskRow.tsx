@@ -1,0 +1,69 @@
+import { formatRelative, nowTime } from '../domain/dates'
+import { isOverdue } from '../domain/tasks'
+import type { Category, Task } from '../domain/types'
+import { Icon } from './Icon'
+
+export function CatLabel({ cat }: { cat: Category | undefined }) {
+  if (!cat) return null
+  return (
+    <span className="cat">
+      <i style={{ background: `var(--${cat.color})` }} />
+      {cat.name}
+    </span>
+  )
+}
+
+interface Props {
+  task: Task
+  cat: Category | undefined
+  today: string
+  now: Date
+  onToggle: (t: Task) => void
+  onOpen: (t: Task) => void
+}
+
+/** Строка задачи: кружок выполняет одним нажатием, остальная строка открывает подробности. */
+export function TaskRow({ task: t, cat, today, now, onToggle, onOpen }: Props) {
+  const done = t.status === 'done'
+  const late = isOverdue(t, today, nowTime(now))
+  const showDate = t.date && t.date !== today
+  const subDone = t.subtasks.filter((s) => s.done).length
+  return (
+    <div className={`task press ${done ? 'isdone' : ''}`} onClick={() => onOpen(t)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(t)}>
+      <button
+        className={`chk ${done ? 'done' : ''} ${t.priority === 'urgent' || t.priority === 'high' ? 'p-' + t.priority : ''}`}
+        aria-label={done ? `Вернуть в работу: ${t.title}` : `Выполнить: ${t.title}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggle(t)
+        }}
+      >
+        {done && <Icon name="check" />}
+      </button>
+      <div className="body">
+        <div className="t">{t.title}</div>
+        <div className="meta">
+          {showDate && (
+            <span className={late ? 'late' : ''}>
+              {formatRelative(t.date!, today)}
+              {t.time ? `, ${t.time}` : ''}
+            </span>
+          )}
+          {!showDate && late && <span className="late">просрочено</span>}
+          <CatLabel cat={cat} />
+          {t.priority === 'urgent' && <span className="flag urgent">Срочно</span>}
+          {t.priority === 'high' && <span className="flag high">Высокий</span>}
+          {t.note && <Icon name="note" />}
+          {t.subtasks.length > 0 && (
+            <span className="cat">
+              <Icon name="sub" />
+              {subDone}/{t.subtasks.length}
+            </span>
+          )}
+          {t.reminders.length > 0 && <Icon name="bell" />}
+        </div>
+      </div>
+      {t.time && !showDate && <div className={`time ${late ? 'late' : ''}`}>{t.time}</div>}
+    </div>
+  )
+}
