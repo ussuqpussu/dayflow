@@ -15,6 +15,9 @@ interface Props {
   onToggle: (t: Item) => void
   onOpen: (t: Item) => void
   onReminders: () => void
+  backupDue: boolean
+  backupDays: number | null
+  onBackup: () => void
 }
 
 const COLLAPSE_KEY = 'dayflow.collapsed'
@@ -35,7 +38,7 @@ function greeting(h: number): string {
   return 'Добрый вечер!'
 }
 
-export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onReminders }: Props) {
+export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onReminders, backupDue, backupDays, onBackup }: Props) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<GroupKey[]>(readCollapsed)
@@ -91,6 +94,15 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
 
       {!query && (
         <>
+          {backupDue && (
+            <div className="banner" style={{ marginTop: 12 }}>
+              <div className="tx">
+                <b>{backupDays === null ? 'Сохраните резервную копию' : `Копии не было ${backupDays} ${plural(backupDays, ['день', 'дня', 'дней'])}`}</b>
+                Задачи хранятся только на этом телефоне
+              </div>
+              <button className="wbtn" onClick={onBackup}>Сохранить</button>
+            </div>
+          )}
           <div className="card hero" style={{ marginTop: 12 }}>
             <div className="date">{formatLong(today)}</div>
             <div className="hi">

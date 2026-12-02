@@ -5,7 +5,8 @@ import { setDone } from './actions'
 import { Calendar } from './Calendar'
 import { Home } from './Home'
 import { Icon } from './Icon'
-import { More } from './More'
+import { backupOverdue, useBackupAge } from './Backup'
+import { More, type MoreSub } from './More'
 import { TaskDetails } from './TaskDetails'
 import { TaskSheet } from './TaskSheet'
 import { repo, useCategories, useNow, useOccurrences, useTasks } from './store'
@@ -34,6 +35,8 @@ export function App() {
   const [sheet, setSheet] = useState<null | { ref: OpenRef | null; preset?: Partial<TaskDraft> }>(null)
   const [toast, setToast] = useState<Toast | null>(null)
   const [calSel, setCalSel] = useState(today)
+  const [moreSub, setMoreSub] = useState<MoreSub>(null)
+  const backupAge = useBackupAge()
   const timer = useRef<number | undefined>(undefined)
 
   // Чистим корзину от задач старше 30 дней при запуске.
@@ -93,14 +96,16 @@ export function App() {
       />
     )
   } else if (tab === 'home') {
-    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => setTab('more')} />
+    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => setTab('more')}
+      backupDue={backupAge.loaded && backupOverdue(backupAge.days) && tasks.some((t) => t.deletedAt === null)}
+      backupDays={backupAge.days} onBackup={() => { setMoreSub('backup'); setTab('more') }} />
   } else if (tab === 'cal') {
     content = (
       <Calendar tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem}
         onCreate={(date, time) => setSheet({ ref: null, preset: { date, time } })} sel={calSel} setSel={setCalSel} />
     )
   } else if (tab === 'more') {
-    content = <More tasks={tasks} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} notify={notify} />
+    content = <More tasks={tasks} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} notify={notify} sub={moreSub} setSub={setMoreSub} />
   } else {
     content = (
       <div className="screen">
@@ -114,7 +119,7 @@ export function App() {
   }
 
   const tabBtn = (id: Tab, icon: string, label: string) => (
-    <button className={`tab ${tab === id && !opened ? 'on' : ''}`} onClick={() => { setOpen(null); setTab(id) }} aria-current={tab === id && !opened ? 'page' : undefined}>
+    <button className={`tab ${tab === id && !opened ? 'on' : ''}`} onClick={() => { setOpen(null); if (id === 'more' && tab === 'more') setMoreSub(null); setTab(id) }} aria-current={tab === id && !opened ? 'page' : undefined}>
       <Icon name={icon} />{label}
     </button>
   )

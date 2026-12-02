@@ -4,11 +4,13 @@ import { formatRelative, toLocalDate } from '../domain/dates'
 import { asItem, type Item } from '../domain/expand'
 import { compareTasks } from '../domain/tasks'
 import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
+import { BackupScreen } from './Backup'
 import { Icon } from './Icon'
 import { TaskRow } from './TaskRow'
 import { ACCENTS, ACCENT_SWATCH, repo, useAppearance, type ThemeChoice } from './store'
 
-type Sub = null | 'all' | 'archive' | 'trash' | 'cats' | 'look' | 'about'
+export type MoreSub = null | 'all' | 'archive' | 'trash' | 'cats' | 'look' | 'about' | 'backup'
+type Sub = MoreSub
 
 interface Props {
   tasks: Task[]
@@ -18,6 +20,8 @@ interface Props {
   onToggle: (t: Item) => void
   onOpen: (t: Item) => void
   notify: (text: string, undo?: () => void) => void
+  sub: Sub
+  setSub: (s: Sub) => void
 }
 
 const Back = ({ onClick, title }: { onClick: () => void; title: string }) => (
@@ -29,7 +33,7 @@ const Back = ({ onClick, title }: { onClick: () => void; title: string }) => (
 
 export function More(props: Props) {
   const { tasks, cats, today, now, onToggle, onOpen, notify } = props
-  const [sub, setSub] = useState<Sub>(null)
+  const { sub, setSub } = props
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
   const live = tasks.filter((t) => t.deletedAt === null)
   const trash = tasks.filter((t) => t.deletedAt !== null).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
@@ -48,6 +52,7 @@ export function More(props: Props) {
   if (sub === 'cats') return <Categories cats={cats} tasks={live} onBack={back} notify={notify} />
   if (sub === 'look') return <Look onBack={back} />
   if (sub === 'about') return <About onBack={back} />
+  if (sub === 'backup') return <BackupScreen onBack={back} notify={notify} />
 
   const mi = (icon: string, color: string, title: string, value: string | number | null, go: Sub) => (
     <button className="mi press" onClick={() => setSub(go)}>
@@ -67,10 +72,11 @@ export function More(props: Props) {
       </div>
       <div className="gap" />
       <div className="menu">
+        {mi('down', 'var(--c3)', 'Резервные копии', null, 'backup')}
         {mi('theme', 'var(--c2)', 'Оформление', null, 'look')}
         {mi('info', 'var(--gray)', 'О приложении', '0.2', 'about')}
       </div>
-      <div className="hint">Уведомления, резервные копии, синхронизация и виджеты появятся здесь на следующих этапах.</div>
+      <div className="hint">Уведомления, синхронизация и виджеты появятся здесь на следующих этапах.</div>
     </div>
   )
 }
