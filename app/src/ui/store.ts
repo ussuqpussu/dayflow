@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { db } from '../db/db'
 import { createRepo } from '../db/repo'
 import { toLocalDate } from '../domain/dates'
@@ -74,20 +74,30 @@ export function applyAppearance(a: Appearance): void {
   el.dataset.accent = a.accent
 }
 
-/** Тема и акцент. Хранятся на устройстве (это настройка вида, а не данные задач). */
+let current: Appearance | null = null
+const listeners = new Set<() => void>()
+
+function getAppearance(): Appearance {
+  if (!current) current = readAppearance()
+  return current
+}
+
+/** Тема и акцент. Хранятся на устройстве (это настройка вида, а не данные задач). Общие для всех экранов. */
 export function useAppearance(): [Appearance, (patch: Partial<Appearance>) => void] {
-  const [a, setA] = useState(readAppearance)
-  useEffect(() => applyAppearance(a), [a])
-  const update = (patch: Partial<Appearance>) =>
-    setA((prev) => {
-      const next = { ...prev, ...patch }
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next))
-      } catch {
-        // Хранилище недоступно (приватный режим) — настройка действует до перезапуска.
-      }
-      return next
-    })
+  const a = useSyncExternalStore((cb) => {
+    listeners.add(cb)
+    return () => listeners.delete(cb)
+  }, getAppearance)
+  const update = (patch: Partial<Appearance>) => {
+    current = { ...getAppearance(), ...patch }
+    applyAppearance(current)
+    try {
+      localStorage.setItem(KEY, JSON.stringify(current))
+    } catch {
+      // Хранилище недоступно (приватный режим) — настройка действует до перезапуска.
+    }
+    listeners.forEach((l) => l())
+  }
   return [a, update]
 }
 

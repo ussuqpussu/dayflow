@@ -6,14 +6,15 @@ import { compareTasks } from '../domain/tasks'
 import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
 import { BackupScreen } from './Backup'
 import { Icon } from './Icon'
+import { AppearanceSheet, THEME_LABEL } from './AppearanceSheet'
 import { NotificationsScreen } from './Notifications'
 import { SyncScreen } from './SyncScreen'
 import { WidgetsScreen } from './Widgets'
 import { measureViewport } from './viewport'
 import { TaskRow } from './TaskRow'
-import { ACCENTS, ACCENT_SWATCH, repo, useAppearance, type ThemeChoice } from './store'
+import { repo, useAppearance } from './store'
 
-export type MoreSub = null | 'all' | 'archive' | 'trash' | 'cats' | 'look' | 'about' | 'backup' | 'notify' | 'widgets' | 'sync'
+export type MoreSub = null | 'all' | 'archive' | 'trash' | 'cats' | 'about' | 'backup' | 'notify' | 'widgets' | 'sync'
 type Sub = MoreSub
 
 interface Props {
@@ -38,6 +39,8 @@ const Back = ({ onClick, title }: { onClick: () => void; title: string }) => (
 export function More(props: Props) {
   const { tasks, cats, today, now, onToggle, onOpen, notify } = props
   const { sub, setSub } = props
+  const [look, setLook] = useState(false)
+  const [appearance] = useAppearance()
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
   const live = tasks.filter((t) => t.deletedAt === null)
   const trash = tasks.filter((t) => t.deletedAt !== null).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
@@ -54,7 +57,6 @@ export function More(props: Props) {
   }
   if (sub === 'trash') return <Trash tasks={trash} today={today} onBack={back} notify={notify} />
   if (sub === 'cats') return <Categories cats={cats} tasks={live} onBack={back} notify={notify} />
-  if (sub === 'look') return <Look onBack={back} />
   if (sub === 'about') return <About onBack={back} />
   if (sub === 'backup') return <BackupScreen onBack={back} notify={notify} />
   if (sub === 'notify') return <NotificationsScreen cats={cats} onBack={back} notify={notify} />
@@ -71,6 +73,7 @@ export function More(props: Props) {
   return (
     <div className="screen">
       <h1>Ещё</h1>
+      {look && <AppearanceSheet onClose={() => setLook(false)} />}
       <div className="menu">
         {mi('list', 'var(--c2)', 'Все задачи', live.filter((t) => t.status === 'active').length, 'all')}
         {mi('archive', 'var(--c4)', 'Архив', archive.length || null, 'archive')}
@@ -83,7 +86,11 @@ export function More(props: Props) {
         {mi('cloud', 'var(--c7)', 'Синхронизация', null, 'sync')}
         {mi('widget', 'var(--c3)', 'Виджеты iPhone', null, 'widgets')}
         {mi('down', 'var(--c3)', 'Резервные копии', null, 'backup')}
-        {mi('theme', 'var(--c2)', 'Оформление', null, 'look')}
+        <button className="mi press" onClick={() => setLook(true)}>
+          <span className="ico c" style={{ background: 'var(--c2)' }}><Icon name="theme" /></span>
+          Оформление
+          <span className="v"><em>{THEME_LABEL[appearance.theme]}</em><Icon name="right" /></span>
+        </button>
         {mi('info', 'var(--gray)', 'О приложении', __APP_VERSION__.split(' ')[0], 'about')}
       </div>
     </div>
@@ -190,25 +197,6 @@ function Categories({ cats, tasks, onBack, notify }: { cats: Category[]; tasks: 
           </div>
         </>
       )}
-    </div>
-  )
-}
-
-function Look({ onBack }: { onBack: () => void }) {
-  const [a, update] = useAppearance()
-  const themes: { v: ThemeChoice; t: string }[] = [{ v: 'light', t: 'Светлая' }, { v: 'dark', t: 'Тёмная' }, { v: 'auto', t: 'Авто' }]
-  return (
-    <div className="screen">
-      <Back onClick={onBack} title="Оформление" />
-      <div className="card">
-        <div className="seg" role="radiogroup" aria-label="Тема">
-          {themes.map((x) => <button key={x.v} className={a.theme === x.v ? 'on' : ''} role="radio" aria-checked={a.theme === x.v} onClick={() => update({ theme: x.v })}>{x.t}</button>)}
-        </div>
-        <div className="sect" style={{ margin: '18px 0 10px' }}>Акцентный цвет</div>
-        <div className="swatches" role="radiogroup" aria-label="Акцент">
-          {ACCENTS.map((x) => <button key={x} className={a.accent === x ? 'on' : ''} role="radio" aria-checked={a.accent === x} aria-label={x} style={{ background: ACCENT_SWATCH[x] }} onClick={() => update({ accent: x })} />)}
-        </div>
-      </div>
     </div>
   )
 }

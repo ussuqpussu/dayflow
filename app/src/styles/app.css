@@ -307,3 +307,23 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
    Пока шторка открыта, страница под ней не прокручивается — iOS не сдвигает экран при фокусе поля. */
 .sheet { bottom: calc(var(--kb, 0px) - var(--vp-gap, 0px)); max-height: calc(var(--vvh, 100dvh) - var(--sat) - 12px); }
 html:has(.sheet), html:has(.sheet) body { overflow: hidden; }
+
+/* Оформление — как в трекере подписок: шторка, тема и сетка цветов 3×3. */
+.sheet.look { padding-left: 0; padding-right: 0; }
+.look-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 8px 12px; border-bottom: 1px solid var(--sep); }
+.look-head h2 { grid-column: 2; font: 600 17px var(--font-text); }
+.look-head .link { grid-column: 3; justify-self: end; font-size: 17px; padding: 10px 12px; border-radius: var(--r-pill); }
+.look-head .link:active { background: var(--fill); }
+.look-sect { display: grid; gap: 8px; padding: 16px 16px 4px; }
+.look-sect h3 { padding: 0 4px; color: var(--label-2); font: 500 15px var(--font-text); }
+.look-sect p { padding: 0 4px; color: var(--label-2); font-size: 13px; line-height: 1.4; }
+.palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 0 8px; }
+.swatch { display: grid; justify-items: center; gap: 8px; padding: 8px 4px; border-radius: var(--r-tile); color: var(--label-2); transition: background-color 0.2s ease, color 0.2s ease; }
+.swatch[aria-checked='true'] { color: var(--label); }
+.swatch:active { background: var(--fill); }
+.swatch .chip { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--sw-grad); box-shadow: inset 0 0 0 4px var(--sw); transition: transform 0.18s var(--ease), box-shadow 0.2s ease; }
+.swatch[aria-checked='true'] .chip { box-shadow: inset 0 0 0 4px var(--sw), 0 0 0 2px var(--surface), 0 0 0 4px var(--sw); }
+:root[data-theme='light'] .swatch[aria-checked='true'] .chip { box-shadow: inset 0 0 0 4px var(--sw), 0 0 0 2px var(--bg), 0 0 0 4px var(--sw); }
+.swatch:active .chip { transform: scale(0.92); }
+.swatch .chip svg { width: 24px; height: 24px; color: #fff; stroke-width: 2.6; }
+.sw-label { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
