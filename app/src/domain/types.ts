@@ -52,6 +52,8 @@ export interface Category {
   order: number
   /** Стандартная категория из набора по умолчанию. */
   builtIn: boolean
+  /** Время последнего изменения — для слияния при синхронизации. */
+  updatedAt?: number
 }
 
 /**

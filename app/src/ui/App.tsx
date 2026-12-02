@@ -12,6 +12,7 @@ import { TaskDetails } from './TaskDetails'
 import { TaskSheet } from './TaskSheet'
 import { scheduleSync, syncSchedule } from './push'
 import { scheduleWidgetSync, syncWidget } from './widgetSync'
+import { scheduleCloudSync, syncNow } from '../sync/sync'
 import { repo, useCategories, useNow, useOccurrences, useTasks } from './store'
 
 type Tab = 'home' | 'cal' | 'stats' | 'more'
@@ -63,13 +64,18 @@ export function App() {
     navigator.serviceWorker?.addEventListener('message', onMsg)
     const onVis = () => {
       if (document.visibilityState !== 'visible') return
+      void syncNow()
       void syncSchedule()
       void syncWidget()
     }
     document.addEventListener('visibilitychange', onVis)
+    const onOnline = () => void syncNow()
+    window.addEventListener('online', onOnline)
+    void syncNow()
     return () => {
       navigator.serviceWorker?.removeEventListener('message', onMsg)
       document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('online', onOnline)
     }
   }, [])
 
@@ -78,6 +84,7 @@ export function App() {
     if (tasks && occs) {
       scheduleSync()
       scheduleWidgetSync()
+      scheduleCloudSync()
     }
   }, [tasks, occs])
 

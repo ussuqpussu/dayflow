@@ -5,6 +5,8 @@ import { endBefore } from '../domain/recurrence'
 import { occKey, type Category, type LocalDate, type Occurrence, type Task, type TaskEvent } from '../domain/types'
 import type { DayFlowDB } from './db'
 
+export const TOMBSTONES_KEY = 'tombstones'
+
 export class ValidationError extends Error {
   readonly errors: DraftErrors
   constructor(errors: DraftErrors) {
@@ -18,6 +20,18 @@ const TRASH_DAYS = 30
 /** Операции с данными. Каждая меняющая операция пишет событие в журнал в той же транзакции. */
 export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
   const log = (e: Omit<TaskEvent, 'id' | 'at'>) => db.events.add({ ...e, at: clock() })
+
+  /**
+   * Метки окончательного удаления для синхронизации: без них запись, удалённая здесь,
+   * вернулась бы с другого телефона. Ключи: task:<id>, cat:<id>, occ:<ключ повторения>.
+   */
+  async function tomb(keys: string[]): Promise<void> {
+    if (!keys.length) return
+    const cur = ((await db.settings.get(TOMBSTONES_KEY))?.value as Record<string, number> | undefined) ?? {}
+    const at = clock()
+    for (const k of keys) cur[k] = at
+    await db.settings.put({ key: TOMBSTONES_KEY, value: cur })
+  }
 
   async function createTask(draft: TaskDraft): Promise<Task> {
     const errors = validateDraft(draft)
@@ -123,14 +137,20 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
   async function purgeTrash(): Promise<number> {
     const limit = clock() - TRASH_DAYS * 86400000
     const old = await db.tasks.filter((t) => t.deletedAt !== null && t.deletedAt < limit).primaryKeys()
-    await db.tasks.bulkDelete(old)
+    await db.transaction('rw', db.tasks, db.settings, async () => {
+      await db.tasks.bulkDelete(old)
+      await tomb(old.map((id) => `task:${id}`))
+    })
     return old.length
   }
 
   async function deleteForever(id: string): Promise<void> {
     const t = await mustGet(id)
     if (t.deletedAt === null) throw new Error('Сначала переместите задачу в корзину')
-    await db.tasks.delete(id)
+    await db.transaction('rw', db.tasks, db.settings, async () => {
+      await db.tasks.delete(id)
+      await tomb([`task:${id}`])
+    })
   }
 
   async function toggleSubtask(taskId: string, subId: string): Promise<void> {
@@ -145,23 +165,24 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
     const n = name.trim()
     if (!n) throw new Error('Введите название категории')
     const order = (await db.categories.count()) + 1
-    const c: Category = { id: uuidv7(clock()), name: n, color, order, builtIn: false }
+    const c: Category = { id: uuidv7(clock()), name: n, color, order, builtIn: false, updatedAt: clock() }
     await db.categories.add(c)
     return c
   }
 
   async function updateCategory(id: string, patch: Partial<Pick<Category, 'name' | 'color'>>): Promise<void> {
     if (patch.name !== undefined && !patch.name.trim()) throw new Error('Введите название категории')
-    await db.categories.update(id, { ...patch, ...(patch.name ? { name: patch.name.trim() } : {}) })
+    await db.categories.update(id, { ...patch, ...(patch.name ? { name: patch.name.trim() } : {}), updatedAt: clock() })
   }
 
   /** Удаляет категорию. Задачи не удаляются, а остаются «Без категории». */
   async function deleteCategory(id: string): Promise<number> {
-    return db.transaction('rw', db.categories, db.tasks, async () => {
+    return db.transaction('rw', db.categories, db.tasks, db.settings, async () => {
       const affected = await db.tasks.where('categoryId').equals(id).toArray()
       const now = clock()
       await db.tasks.bulkPut(affected.map((t) => ({ ...t, categoryId: null, updatedAt: now, version: t.version + 1 })))
       await db.categories.delete(id)
+      await tomb([`cat:${id}`])
       return affected.length
     })
   }
@@ -205,8 +226,9 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
 
   /** Вернуть повторение к правилу: снять пропуск, выполнение, перенос и правки. */
   async function restoreOccurrence(taskId: string, originalDate: LocalDate): Promise<void> {
-    await db.transaction('rw', db.occurrences, db.events, async () => {
+    await db.transaction('rw', db.occurrences, db.events, db.settings, async () => {
       await db.occurrences.delete(occKey(taskId, originalDate))
+      await tomb([`occ:${occKey(taskId, originalDate)}`])
       await log({ taskId, type: 'restored', occurrence: originalDate })
     })
   }
@@ -256,12 +278,14 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
       return t
     }
     // following: старая серия до этой даты, новая — с этой даты.
-    return db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+    return db.transaction('rw', db.tasks, db.occurrences, db.events, db.settings, async () => {
       const now = clock()
       await db.tasks.put({ ...t, repeat: endBefore(t.repeat!, t.date!, originalDate), updatedAt: now, version: t.version + 1 })
       await log({ taskId, type: 'updated' })
       // Исключения с этой даты и позже относились к старой серии — убираем их.
-      await db.occurrences.where('taskId').equals(taskId).filter((o) => o.originalDate >= originalDate).delete()
+      const dropped = await db.occurrences.where('taskId').equals(taskId).filter((o) => o.originalDate >= originalDate).primaryKeys()
+      await db.occurrences.bulkDelete(dropped)
+      await tomb(dropped.map((k) => `occ:${k}`))
       const created: Task = {
         ...d,
         date: d.date ?? originalDate,

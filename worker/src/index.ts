@@ -42,7 +42,7 @@ export function corsHeaders(origin: string | null, allowedList: string): Record<
   if (!origin || !allowed.includes(origin)) return null
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -76,6 +76,67 @@ async function sendPush(env: Env, endpoint: string, keys: DeviceKeys, data: { ti
 const isGone = (s: number) => s === 404 || s === 410
 
 const MAX_WIDGET_BYTES = 16 * 1024
+/** Шифротекст синхронизации: сжатые задачи с историей. Строка D1 — до 2 МБ. */
+const MAX_VAULT_BYTES = 1536 * 1024
+const VAULT_ID_RE = /^[0-9a-f]{64}$/
+const VAULT_BLOB_RE = /^[A-Za-z0-9+/]+={0,2}\.[A-Za-z0-9+/]+={0,2}$/
+/** Хранилище без обновлений два года считаем брошенным. */
+const STALE_VAULT_MS = 730 * DAY_MS
+
+interface VaultRow {
+  blob: string
+  version: number
+  updated_at: number
+}
+
+/** GET /api/vault?id=… — зашифрованные данные и их версия. */
+async function vaultRead(req: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const id = new URL(req.url).searchParams.get('id') ?? ''
+  if (!VAULT_ID_RE.test(id)) return json(400, { error: 'invalid id' }, cors)
+  const row = await env.DB.prepare('SELECT blob, version, updated_at FROM vaults WHERE id = ?1').bind(id).first<VaultRow>()
+  if (!row) return json(404, { error: 'empty vault' }, cors)
+  return json(200, { blob: row.blob, version: row.version, updatedAt: row.updated_at }, cors)
+}
+
+/**
+ * PUT /api/vault — запись проходит, только если версия на сервере совпала с той, от которой отталкивался клиент.
+ * Иначе 409 и свежая версия: клиент сливает изменения и пробует снова. Так два телефона не затирают друг друга.
+ */
+async function vaultWrite(req: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_VAULT_BYTES + 1024) return json(413, { error: 'too large' }, cors)
+  let body: unknown
+  try {
+    const text = await req.text()
+    if (text.length > MAX_VAULT_BYTES + 1024) return json(413, { error: 'too large' }, cors)
+    body = JSON.parse(text)
+  } catch {
+    return json(400, { error: 'invalid body' }, cors)
+  }
+  const { id, blob, version } = (body ?? {}) as { id?: unknown; blob?: unknown; version?: unknown }
+  if (typeof id !== 'string' || !VAULT_ID_RE.test(id)) return json(400, { error: 'invalid id' }, cors)
+  if (typeof blob !== 'string' || blob.length > MAX_VAULT_BYTES || !VAULT_BLOB_RE.test(blob)) return json(400, { error: 'invalid blob' }, cors)
+  if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 0) return json(400, { error: 'invalid version' }, cors)
+  const now = Date.now()
+  const res = await env.DB.prepare(
+    `INSERT INTO vaults (id, blob, version, updated_at) VALUES (?1, ?2, 1, ?3)
+     ON CONFLICT (id) DO UPDATE SET blob = excluded.blob, version = vaults.version + 1, updated_at = excluded.updated_at
+     WHERE vaults.version = ?4`,
+  ).bind(id, blob, now, version).run()
+  // Версия не совпала — кто-то записал раньше: отдаём свежие данные для слияния.
+  if (res.meta.changes === 0) {
+    const cur = await env.DB.prepare('SELECT blob, version, updated_at FROM vaults WHERE id = ?1').bind(id).first<VaultRow>()
+    return json(409, { blob: cur?.blob, version: cur?.version ?? 0, updatedAt: cur?.updated_at ?? 0 }, cors)
+  }
+  return json(200, { version: version + 1, updatedAt: now }, cors)
+}
+
+/** DELETE /api/vault — «Удалить данные из облака». */
+async function vaultDelete(req: Request, env: Env, cors: Record<string, string>): Promise<Response> {
+  const body = (await readJson(req)) as { id?: unknown } | undefined
+  if (!body || typeof body.id !== 'string' || !VAULT_ID_RE.test(body.id)) return json(400, { error: 'invalid id' }, cors)
+  await env.DB.prepare('DELETE FROM vaults WHERE id = ?1').bind(body.id).run()
+  return json(200, {}, cors)
+}
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/
 /** Виджет, который не обновлялся год, удаляем. */
 const STALE_WIDGET_MS = 365 * DAY_MS
@@ -183,6 +244,7 @@ export async function sendDue(env: Env, now = Date.now()): Promise<{ sent: numbe
     env.DB.prepare('DELETE FROM reminders WHERE endpoint IN (SELECT endpoint FROM devices WHERE updated_at < ?1)').bind(now - STALE_DEVICE_MS),
     env.DB.prepare('DELETE FROM devices WHERE updated_at < ?1').bind(now - STALE_DEVICE_MS),
     env.DB.prepare('DELETE FROM widgets WHERE updated_at < ?1').bind(now - STALE_WIDGET_MS),
+    env.DB.prepare('DELETE FROM vaults WHERE updated_at < ?1').bind(now - STALE_VAULT_MS),
   ])
   const { results } = await env.DB.prepare(
     `SELECT r.id, r.title, r.body, r.tag, r.url, r.badge, d.endpoint, d.p256dh, d.auth
@@ -234,6 +296,9 @@ export default {
       if (pathname === '/api/test' && req.method === 'POST') return await test(req, env, cors)
       if (pathname === '/api/widget' && req.method === 'POST') return await widgetWrite(req, env, cors)
       if (pathname === '/api/widget' && req.method === 'DELETE') return await widgetDelete(req, env, cors)
+      if (pathname === '/api/vault' && req.method === 'GET') return await vaultRead(req, env, cors)
+      if (pathname === '/api/vault' && req.method === 'PUT') return await vaultWrite(req, env, cors)
+      if (pathname === '/api/vault' && req.method === 'DELETE') return await vaultDelete(req, env, cors)
     } catch (e) {
       console.error(e)
       return json(500, { error: 'server error' }, cors)
