@@ -4,6 +4,8 @@ import { compareTasks, groupTasks, matchesQuery, summarizeDay, type GroupKey } f
 import { expandRange, homeItems, type Item } from '../domain/expand'
 import type { Category, Occurrence, Task } from '../domain/types'
 import { Icon } from './Icon'
+import { countActive, matchesFilters, NO_FILTERS, type Filters } from '../domain/filters'
+import { FiltersSheet } from './FiltersSheet'
 import { TaskRow } from './TaskRow'
 
 interface Props {
@@ -31,6 +33,36 @@ function readCollapsed(): GroupKey[] {
   }
 }
 
+const FILTERS_KEY = 'dayflow.filters'
+
+function readFilters(): Filters {
+  try {
+    const v = JSON.parse(localStorage.getItem(FILTERS_KEY) ?? 'null') as Partial<Filters> | null
+    return v ? { ...NO_FILTERS, ...v } : NO_FILTERS
+  } catch {
+    return NO_FILTERS
+  }
+}
+
+/** Плоский список задач под фильтрами, с кнопками «Изменить» и «Сбросить». */
+function FilteredList({ items, filters, today, now, row, query, catName, onReset, onEdit }: {
+  items: Item[]; filters: Filters; today: string; now: Date; row: (t: Item) => React.ReactNode; query: string
+  catName: (id: string | null) => string | undefined; onReset: () => void; onEdit: () => void
+}) {
+  const list = items.filter((t) => matchesFilters(t, filters, today, now) && matchesQuery(t, query, catName(t.categoryId))).sort(compareTasks)
+  return (
+    <>
+      <div className="row" style={{ margin: '14px 4px 10px' }}>
+        <h2>Найдено</h2><span className="muted" style={{ font: '600 17px var(--font-rounded)' }}>{list.length}</span>
+        <span className="sp" />
+        <button className="pill" onClick={onEdit}>Изменить</button>
+        <button className="pill on" onClick={onReset}>Сбросить</button>
+      </div>
+      {list.length ? <div className="list">{list.map(row)}</div> : <div className="empty"><b>Ничего не найдено</b>Попробуйте ослабить фильтры</div>}
+    </>
+  )
+}
+
 function greeting(h: number): string {
   if (h < 5) return 'Доброй ночи!'
   if (h < 12) return 'Доброе утро!'
@@ -42,6 +74,17 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<GroupKey[]>(readCollapsed)
+  const [filters, setFilters] = useState<Filters>(readFilters)
+  const [showFilters, setShowFilters] = useState(false)
+  const nFilters = countActive(filters)
+  const saveFilters = (f: Filters) => {
+    setFilters(f)
+    try {
+      localStorage.setItem(FILTERS_KEY, JSON.stringify(f))
+    } catch {
+      /* без сохранения */
+    }
+  }
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
 
   const items = useMemo(() => homeItems(tasks, occs, today), [tasks, occs, today])
@@ -86,13 +129,17 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
           <span className="sr">Поиск задач</span>
           <input type="search" placeholder="Поиск задач" value={query} onChange={(e) => setQuery(e.target.value)} enterKeyHint="search" />
         </label>
+        <button className="round" aria-label={`Фильтры${nFilters ? `: ${nFilters}` : ''}`} onClick={() => setShowFilters(true)}>
+          <Icon name="sub" />
+          {nFilters > 0 && <span className="badge" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>{nFilters}</span>}
+        </button>
         <button className="round" aria-label={`Напоминания: ${reminderCount}`} onClick={onReminders}>
           <Icon name="bell" />
           {reminderCount > 0 && <span className="badge">{reminderCount}</span>}
         </button>
       </div>
 
-      {!query && (
+      {!query && !nFilters && (
         <>
           {backupDue && (
             <div className="banner" style={{ marginTop: 12 }}>
@@ -137,7 +184,10 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
         </>
       )}
 
-      {picked && !query ? (
+      {nFilters > 0 ? (
+        <FilteredList items={items} filters={filters} today={today} now={now} row={row} query={query} catName={(id) => (id ? catMap.get(id)?.name : undefined)}
+          onReset={() => saveFilters(NO_FILTERS)} onEdit={() => setShowFilters(true)} />
+      ) : picked && !query ? (
         <>
           <button className="ghead" onClick={() => setPicked(null)}>
             <h2>{formatLong(picked)}</h2>
@@ -166,6 +216,7 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
           )
         })
       )}
+      {showFilters && <FiltersSheet value={filters} cats={cats} onClose={() => setShowFilters(false)} onApply={(f) => { saveFilters(f); setShowFilters(false) }} />}
     </div>
   )
 }

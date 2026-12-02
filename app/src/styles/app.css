@@ -146,8 +146,8 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips .pill { font-size: 14px; padding: 7px 12px; }
 .sheet .chips .pill:not(.on) { background: var(--surface-3); }
-:root[data-theme='light'] .sheet .chips .pill:not(.on) { background: var(--surface-2); }
-@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .chips .pill:not(.on) { background: var(--surface-2); } }
+:root[data-theme='light'] .sheet .chips .pill:not(.on) { background: var(--surface); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .chips .pill:not(.on) { background: var(--surface); } }
 .sect { font: 700 15px var(--font-text); margin: 18px 4px 8px; }
 .hint { font-size: 13px; color: var(--label-2); margin: 8px 4px 0; line-height: 1.4; }
 .more { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--accent); font-weight: 600; padding: 14px 0 2px; font-size: 15px; width: 100%; }
@@ -273,3 +273,9 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 .banner.red .tx { color: var(--label-2); }
 .banner.red .tx b { color: var(--tx-late); }
 .mhead button:disabled { pointer-events: none; }
+
+/* Светлая тема: капсулы в шторке на белой подложке, чтобы не сливались с серым фоном шторки. */
+:root[data-theme='light'] .sheet .pill:not(.on) { background: var(--surface); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .pill:not(.on) { background: var(--surface); } }
+:root[data-theme='light'] .sheet .seg { background: var(--surface-3); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .seg { background: var(--surface-3); } }
