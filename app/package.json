@@ -1,7 +1,7 @@
 {
   "name": "dayflow",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,17 +15,17 @@
     "android": "npm run build && cap sync android"
   },
   "dependencies": {
-    "@capacitor/core": "^7.6.11",
-    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@capacitor/android": "^7.6.11",
+    "@capacitor/android": "^8.6.3",
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^7.6.11",
+    "@capacitor/cli": "^8.6.3",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -14,7 +14,7 @@
   --m: 16px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sat: env(safe-area-inset-top, 0px);
-  --sab: env(safe-area-inset-bottom, 0px);
+  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
   --tabbar-h: 70px;
 }
 
