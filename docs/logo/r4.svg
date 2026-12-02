@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 4. Лепестки: четыре полупрозрачных дуги внахлёст, цвета смешиваются, как в «Фото» -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <rect x="212" y="212" width="600" height="600" rx="120" fill="#1c1c1e"/>
+  <rect x="213.5" y="213.5" width="597" height="597" rx="118.5" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="3"/>
+  <g fill="none" stroke-width="96" stroke-linecap="round" style="mix-blend-mode:screen" transform="rotate(-90 512 512)">
+    <circle cx="512" cy="512" r="186" stroke="#30d158" stroke-opacity="0.85" stroke-dasharray="380 789"/>
+    <circle cx="512" cy="512" r="186" stroke="#5e9cff" stroke-opacity="0.85" stroke-dasharray="380 789" stroke-dashoffset="-292"/>
+    <circle cx="512" cy="512" r="186" stroke="#ffd60a" stroke-opacity="0.85" stroke-dasharray="380 789" stroke-dashoffset="-584"/>
+    <circle cx="512" cy="512" r="186" stroke="#ff453a" stroke-opacity="0.85" stroke-dasharray="380 789" stroke-dashoffset="-876"/>
+  </g>
+  <path d="M446 516 L498 568 L588 468" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

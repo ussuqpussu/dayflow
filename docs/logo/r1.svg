@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 1. Крупное кольцо без карточки: смелый знак на чёрном, как Т-Банк и Сбер -->
+  <rect width="1024" height="1024" fill="#000"/>
+  <g fill="none" stroke-linecap="round" transform="rotate(-90 512 512)">
+    <circle cx="512" cy="512" r="290" stroke="#30d158" stroke-opacity="0.18" stroke-width="150" stroke-dasharray="380 1442"/>
+    <circle cx="512" cy="512" r="290" stroke="#30d158" stroke-width="88" stroke-dasharray="380 1442"/>
+    <circle cx="512" cy="512" r="290" stroke="#a8cdff" stroke-opacity="0.18" stroke-width="150" stroke-dasharray="380 1442" stroke-dashoffset="-455"/>
+    <circle cx="512" cy="512" r="290" stroke="#a8cdff" stroke-width="88" stroke-dasharray="380 1442" stroke-dashoffset="-455"/>
+    <circle cx="512" cy="512" r="290" stroke="#ffd60a" stroke-opacity="0.18" stroke-width="150" stroke-dasharray="380 1442" stroke-dashoffset="-910"/>
+    <circle cx="512" cy="512" r="290" stroke="#ffd60a" stroke-width="88" stroke-dasharray="380 1442" stroke-dashoffset="-910"/>
+    <circle cx="512" cy="512" r="290" stroke="#ff453a" stroke-opacity="0.18" stroke-width="150" stroke-dasharray="380 1442" stroke-dashoffset="-1365"/>
+    <circle cx="512" cy="512" r="290" stroke="#ff453a" stroke-width="88" stroke-dasharray="380 1442" stroke-dashoffset="-1365"/>
+  </g>
+  <path d="M400 520 L484 604 L632 446" fill="none" stroke="#fff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
