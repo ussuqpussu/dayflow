@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, formatLong, nowTime, parseLocalDate, plural, toLocalDate, weekdayShort } from '../domain/dates'
 import { expandRange, type Item } from '../domain/expand'
@@ -52,7 +53,7 @@ export function Calendar({ tasks, occs, cats, today, now, onToggle, onOpen, onCr
     }
   }
 
-  const color = (t: Item) => (t.categoryId ? `var(--${catMap.get(t.categoryId)?.color ?? 'gray'})` : 'var(--gray)')
+  const color = (t: Item) => (t.categoryId ? catColor(catMap.get(t.categoryId)?.color) : 'var(--gray)')
   const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
 
   const step = (dir: number) => {

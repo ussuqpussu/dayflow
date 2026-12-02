@@ -1,9 +1,11 @@
+import { catColor } from '../domain/colors'
 import { useEffect, useMemo, useState } from 'react'
 import { requestPersistentStorage } from '../db/db'
 import { formatRelative, toLocalDate } from '../domain/dates'
 import { asItem, type Item } from '../domain/expand'
 import { compareTasks } from '../domain/tasks'
-import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
+import type { Category, Task } from '../domain/types'
+import { ColorPick } from './ColorPick'
 import { BackupScreen } from './Backup'
 import { Icon } from './Icon'
 import { AppearanceSheet, THEME_LABEL } from './AppearanceSheet'
@@ -149,7 +151,7 @@ function Categories({ cats, tasks, onBack, notify }: { cats: Category[]; tasks: 
       <div className="menu">
         {cats.map((c) => (
           <button key={c.id} className="mi press" onClick={() => setEdit({ ...c })}>
-            <span className="ico c" style={{ background: `var(--${c.color})` }}><Icon name="tag" /></span>
+            <span className="ico c" style={{ background: catColor(c.color) }}><Icon name="tag" /></span>
             {c.name}
             <span className="v">{count(c.id) > 0 && <em>{count(c.id)}</em>}<Icon name="right" /></span>
           </button>
@@ -160,9 +162,7 @@ function Categories({ cats, tasks, onBack, notify }: { cats: Category[]; tasks: 
         <input className={`fin wide ${error ? 'invalid' : ''}`} style={{ width: '100%', padding: 12, fontSize: 16 }} placeholder="Например, Автошкола" value={name}
           onChange={(e) => { setName(e.target.value); setError('') }} maxLength={40} aria-invalid={!!error} />
         {error && <div className="err">{error}</div>}
-        <div className="swatches" style={{ margin: '14px 0' }}>
-          {CATEGORY_COLORS.map((c) => <button key={c} className={color === c ? 'on' : ''} style={{ background: `var(--${c})` }} aria-label={`Цвет ${c}`} onClick={() => setColor(c)} />)}
-        </div>
+        <div style={{ margin: '14px 0' }}><ColorPick value={color} onChange={setColor} /></div>
         <button className="btn" style={{ width: '100%' }} onClick={add}>Добавить</button>
       </div>
 
@@ -177,9 +177,7 @@ function Categories({ cats, tasks, onBack, notify }: { cats: Category[]; tasks: 
             </div>
             <div className="card">
               <input className="fin wide" style={{ width: '100%', padding: 12, fontSize: 16 }} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} maxLength={40} />
-              <div className="swatches" style={{ marginTop: 14 }}>
-                {CATEGORY_COLORS.map((c) => <button key={c} className={edit.color === c ? 'on' : ''} style={{ background: `var(--${c})` }} aria-label={`Цвет ${c}`} onClick={() => setEdit({ ...edit, color: c })} />)}
-              </div>
+              <div style={{ marginTop: 14 }}><ColorPick value={edit.color} onChange={(c) => setEdit({ ...edit, color: c })} /></div>
             </div>
             <div className="gap" />
             <button className="btn ghost" style={{ width: '100%', color: 'var(--tx-late)' }} onClick={() => setConfirm(edit)}>Удалить категорию</button>

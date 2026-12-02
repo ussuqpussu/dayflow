@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import type { NotifySettings } from '../domain/reminders'
@@ -128,7 +129,7 @@ export function NotificationsScreen({ cats, onBack, notify }: Props) {
       <div className="menu">
         {[{ id: 'none', name: 'Без категории', color: 'gray' }, ...cats].map((c) => (
           <div key={c.id} className="mi">
-            <span className="cat"><i style={{ background: `var(--${c.color})` }} /></span>
+            <span className="cat"><i style={{ background: catColor(c.color) }} /></span>
             {c.name}
             <span className="sp" />
             <Toggle label={c.name} on={!s.muted.includes(c.id)} onChange={(v) => void save({ muted: v ? s.muted.filter((x) => x !== c.id) : [...s.muted, c.id] })} />

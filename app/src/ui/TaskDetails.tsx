@@ -3,7 +3,7 @@ import { addDays, formatDuration, formatRelative, nowTime, toLocalDate } from '.
 import type { Item } from '../domain/expand'
 import { describeRule } from '../domain/recurrence'
 import { isOverdue } from '../domain/tasks'
-import { PRIORITIES, REMINDER_OPTIONS, type Category, type Occurrence, type TaskEvent } from '../domain/types'
+import { PRIORITIES, reminderLabel, type Category, type Occurrence, type TaskEvent } from '../domain/types'
 import { move, remove, setDone, type Scope } from './actions'
 import { Icon } from './Icon'
 import { ScopeDialog } from './ScopeDialog'
@@ -194,7 +194,7 @@ export function TaskDetails({ item: t, cat, occs, today, now, fromPush, onBack, 
         {t.startDate && <div className="kv"><span className="muted">Начало</span><span>{formatRelative(t.startDate, today)}</span></div>}
         {t.durationMin && <div className="kv"><span className="muted">Длительность</span><span>{formatDuration(t.durationMin)}</span></div>}
         {t.deadline && <div className="kv"><span className="muted">Крайний срок</span><span style={{ color: late ? 'var(--tx-late)' : undefined }}>{formatRelative(t.deadline, today)}</span></div>}
-        <div className="kv"><span className="muted">Напоминания</span><span>{t.reminders.length ? t.reminders.map((r) => REMINDER_OPTIONS.find((o) => o.value === r)?.label ?? `за ${r} мин`).join(', ') : 'нет'}</span></div>
+        <div className="kv"><span className="muted">Напоминания</span><span>{t.reminders.length ? [...t.reminders].sort((x, y) => x - y).map(reminderLabel).join(', ') : 'нет'}</span></div>
         <div className="kv"><span className="muted">Создана</span><span>{fmtStamp(t.createdAt, today)}</span></div>
       </div>
 

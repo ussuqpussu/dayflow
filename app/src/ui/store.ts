@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { db } from '../db/db'
 import { createRepo } from '../db/repo'
+import { accentFromHex } from '../domain/accent'
 import { toLocalDate } from '../domain/dates'
 import type { Category, Occurrence, Task, TaskEvent } from '../domain/types'
 
@@ -41,19 +42,18 @@ export function useNow(): { now: Date; today: string } {
 }
 
 export type ThemeChoice = 'auto' | 'light' | 'dark'
-export const ACCENTS = ['sky', 'peach', 'mint', 'dusk', 'lime', 'garnet', 'ocean', 'sand', 'graphite'] as const
+export const ACCENTS = ['sky', 'peach', 'mint', 'dusk', 'lime', 'garnet', 'ocean', 'sand', 'graphite', 'tangerine', 'rose', 'indigo', 'gold', 'forest', 'berry', 'custom'] as const
 export type Accent = (typeof ACCENTS)[number]
-export const ACCENT_SWATCH: Record<Accent, string> = {
-  sky: '#a8cdff', peach: '#ffb4a2', mint: '#7ee0c3', dusk: '#d8b4fe', lime: '#d4f46a',
-  garnet: '#ff9aa2', ocean: '#7fd7e8', sand: '#e8c39e', graphite: '#d8d8dd',
-}
 
 interface Appearance {
   theme: ThemeChoice
   accent: Accent
+  /** Свой цвет акцента (HEX), когда accent = 'custom'. */
+  custom: string
 }
 
 const KEY = 'dayflow.appearance'
+const DEFAULT: Appearance = { theme: 'auto', accent: 'sky', custom: '#5e9cff' }
 
 function readAppearance(): Appearance {
   try {
@@ -61,9 +61,10 @@ function readAppearance(): Appearance {
     return {
       theme: v.theme === 'light' || v.theme === 'dark' ? v.theme : 'auto',
       accent: ACCENTS.includes(v.accent as Accent) ? (v.accent as Accent) : 'sky',
+      custom: typeof v.custom === 'string' && /^#[0-9a-f]{6}$/i.test(v.custom) ? v.custom : DEFAULT.custom,
     }
   } catch {
-    return { theme: 'auto', accent: 'sky' }
+    return DEFAULT
   }
 }
 
@@ -72,6 +73,12 @@ export function applyAppearance(a: Appearance): void {
   if (a.theme === 'auto') delete el.dataset.theme
   else el.dataset.theme = a.theme
   el.dataset.accent = a.accent
+  // Свой цвет: варианты для обеих тем считаются из одного HEX и задаются прямо на <html>.
+  const vars = accentFromHex(a.custom)
+  for (const [k, v] of Object.entries(vars)) {
+    if (a.accent === 'custom') el.style.setProperty(`--${k}`, v)
+    else el.style.removeProperty(`--${k}`)
+  }
 }
 
 let current: Appearance | null = null

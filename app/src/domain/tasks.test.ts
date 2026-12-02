@@ -167,3 +167,20 @@ describe('uuid v7', () => {
     expect(a < b).toBe(true)
   })
 })
+
+import { reminderLabel } from './types'
+describe('подписи напоминаний', () => {
+  it('готовые и свои сроки', () => {
+    expect(reminderLabel(0)).toBe('В момент задачи')
+    expect(reminderLabel(15)).toBe('За 15 мин')
+    expect(reminderLabel(45)).toBe('За 45 мин')
+    expect(reminderLabel(150)).toBe('За 2 ч 30 мин')
+    expect(reminderLabel(120)).toBe('За 2 ч')
+    expect(reminderLabel(5 * 1440)).toBe('За 5 дн.')
+    expect(reminderLabel(14 * 1440)).toBe('За 2 нед.')
+  })
+  it('свой срок дальше 30 дней не сохраняется', () => {
+    expect(validateDraft(emptyDraft({ title: 'А', date: '2026-12-10', reminders: [31 * 1440] })).reminders).toBeTruthy()
+    expect(validateDraft(emptyDraft({ title: 'А', date: '2026-12-10', reminders: [45] })).reminders).toBeUndefined()
+  })
+})

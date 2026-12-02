@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ValidationError } from '../db/repo'
 import { addDays, formatRelative } from '../domain/dates'
@@ -6,7 +7,7 @@ import { draftFromTask, emptyDraft, validateDraft, type DraftErrors, type DraftF
 import { expandRange, type Item } from '../domain/expand'
 import { parsePhrase } from '../domain/parse'
 import { describeRule, mondayIndex, type RepeatFreq, type RepeatRule } from '../domain/recurrence'
-import { PRIORITIES, REMINDER_OPTIONS, type Category, type Occurrence, type Task } from '../domain/types'
+import { MAX_REMINDER_MIN, PRIORITIES, REMINDER_OPTIONS, reminderLabel, type Category, type Occurrence, type Task } from '../domain/types'
 import type { Scope } from './actions'
 import { Icon } from './Icon'
 import { ScopeDialog } from './ScopeDialog'
@@ -38,6 +39,11 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [askScope, setAskScope] = useState(false)
+  const [customOpen, setCustomOpen] = useState(false)
+  const [customN, setCustomN] = useState('')
+  const [customUnit, setCustomUnit] = useState(60)
+  const customMin = Math.round(Number(customN) * customUnit)
+  const customValid = customN !== '' && Number.isFinite(customMin) && customMin > 0 && customMin <= MAX_REMINDER_MIN
   const refs = useRef<Partial<Record<DraftField, HTMLElement | null>>>({})
   const set = <K extends keyof TaskDraft>(k: K, v: TaskDraft[K]) => {
     setD((p) => ({ ...p, [k]: v }))
@@ -178,7 +184,37 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
               </button>
             )
           })}
+          {d.reminders.filter((r) => !REMINDER_OPTIONS.some((o) => o.value === r)).map((r) => (
+            <button key={r} className="pill on" aria-label={`Убрать: ${reminderLabel(r)}`} onClick={() => set('reminders', d.reminders.filter((x) => x !== r))}>
+              {reminderLabel(r)} <Icon name="x" style={{ width: 14, height: 14 }} />
+            </button>
+          ))}
+          <button className={`pill ${customOpen ? 'on' : ''}`} disabled={!d.date} onClick={() => setCustomOpen(!customOpen)}>
+            <Icon name="plus" style={{ width: 15, height: 15 }} />Свой срок
+          </button>
         </div>
+        {customOpen && d.date && (
+          <div className="tile custom-rem">
+            <span>За</span>
+            <input className="fin" type="number" inputMode="numeric" min={1} aria-label="Сколько" value={customN}
+              onChange={(e) => setCustomN(e.target.value)} />
+            <select className="fin" aria-label="Единица" value={customUnit} onChange={(e) => setCustomUnit(Number(e.target.value))}>
+              <option value={1}>мин</option>
+              <option value={60}>ч</option>
+              <option value={1440}>дн.</option>
+              <option value={10080}>нед.</option>
+            </select>
+            <span>до задачи</span>
+            <span className="sp" />
+            <button className="btn" disabled={!customValid} onClick={() => {
+              const v = Math.round(Number(customN) * customUnit)
+              if (!d.reminders.includes(v)) set('reminders', [...d.reminders, v])
+              setCustomOpen(false)
+              setCustomN('')
+            }}>Добавить</button>
+          </div>
+        )}
+        {customOpen && customN !== '' && !customValid && <div className="err">Укажите срок больше нуля и не раньше чем за 30 дней</div>}
         {!d.date && <div className="hint">Чтобы поставить напоминание, выберите дату.</div>}
         {err('reminders')}
         {d.reminders.length > 0 && <div className="hint">Придут на телефон, если включены «Ещё → Уведомления».</div>}
@@ -188,7 +224,7 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
           <button className={`pill ${d.categoryId === null ? 'on' : ''}`} onClick={() => set('categoryId', null)}>Без категории</button>
           {cats.map((c) => (
             <button key={c.id} className={`pill ${d.categoryId === c.id ? 'on' : ''}`} onClick={() => set('categoryId', c.id)}>
-              {d.categoryId !== c.id && <i style={{ width: 8, height: 8, borderRadius: '50%', background: `var(--${c.color})` }} />}
+              {d.categoryId !== c.id && <i style={{ width: 8, height: 8, borderRadius: '50%', background: catColor(c.color) }} />}
               {c.name}
             </button>
           ))}

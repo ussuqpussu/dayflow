@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { formatRelative, nowTime } from '../domain/dates'
 import { isOverdue } from '../domain/tasks'
 import type { Item } from '../domain/expand'
@@ -8,7 +9,7 @@ export function CatLabel({ cat }: { cat: Category | undefined }) {
   if (!cat) return null
   return (
     <span className="cat">
-      <i style={{ background: `var(--${cat.color})` }} />
+      <i style={{ background: catColor(cat.color) }} />
       {cat.name}
     </span>
   )

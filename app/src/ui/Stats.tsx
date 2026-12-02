@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { db } from '../db/db'
@@ -79,7 +80,7 @@ export function Stats({ tasks, occs, cats, today }: Props) {
         </div>
         {s.byCategory.length > 0 && (
           <div className="sharebar" aria-hidden="true">
-            {s.byCategory.map((c) => <i key={c.categoryId ?? 'none'} style={{ flex: c.count, background: `var(--${c.categoryId ? catMap.get(c.categoryId)?.color ?? 'gray' : 'gray'})` }} />)}
+            {s.byCategory.map((c) => <i key={c.categoryId ?? 'none'} style={{ flex: c.count, background: catColor(c.categoryId ? catMap.get(c.categoryId)?.color : null) }} />)}
           </div>
         )}
       </div>
@@ -118,11 +119,11 @@ export function Stats({ tasks, occs, cats, today }: Props) {
               return (
                 <div key={c.categoryId ?? 'none'} className="catrow">
                   <div className="row">
-                    <span className="cat"><i style={{ background: `var(--${cat?.color ?? 'gray'})` }} />{cat?.name ?? 'Без категории'}</span>
+                    <span className="cat"><i style={{ background: catColor(cat?.color) }} />{cat?.name ?? 'Без категории'}</span>
                     <span className="sp" />
                     <span className="muted">{c.done} из {c.count} · {pct}%</span>
                   </div>
-                  <div className="bar"><i style={{ width: `${pct}%`, background: `var(--${cat?.color ?? 'gray'})` }} /></div>
+                  <div className="bar"><i style={{ width: `${pct}%`, background: catColor(cat?.color) }} /></div>
                 </div>
               )
             })}

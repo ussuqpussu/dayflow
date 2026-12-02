@@ -1,3 +1,4 @@
+import { catColor } from '../domain/colors'
 import { useState } from 'react'
 import { NO_FILTERS, type Filters } from '../domain/filters'
 import { PRIORITIES, type Category } from '../domain/types'
@@ -37,7 +38,7 @@ export function FiltersSheet({ value, cats, onApply, onClose }: Props) {
         <div className="chips">
           {[{ id: 'none', name: 'Без категории', color: 'gray' }, ...cats].map((c) => (
             <button key={c.id} className={`pill ${f.categories.includes(c.id) ? 'on' : ''}`} aria-pressed={f.categories.includes(c.id)} onClick={() => set({ categories: toggle(f.categories, c.id) })}>
-              {!f.categories.includes(c.id) && <i style={{ width: 8, height: 8, borderRadius: '50%', background: `var(--${c.color})` }} />}
+              {!f.categories.includes(c.id) && <i style={{ width: 8, height: 8, borderRadius: '50%', background: catColor(c.color) }} />}
               {c.name}
             </button>
           ))}

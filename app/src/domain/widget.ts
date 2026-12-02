@@ -1,3 +1,4 @@
+import { catHex } from './colors'
 import { addDays, nowTime, toLocalDate } from './dates'
 import { expandRange, type Item } from './expand'
 import { compareTasks, isOverdue } from './tasks'
@@ -14,16 +15,13 @@ export interface WidgetData {
   url: string
 }
 
-const COLORS: Record<string, string> = {
-  c1: '#ffb4a2', c2: '#5e9cff', c3: '#30d158', c4: '#ffd60a', c5: '#bf8cff', c6: '#ff6f91', c7: '#6fd3d6', gray: '#8e8e93',
-}
 
 /** Что показать в виджете: просроченные, затем сегодняшние по времени, затем ближайшие 7 дней. */
 export function buildWidgetData(tasks: Task[], occs: Occurrence[], cats: Category[], now: Date, showTitles: boolean, url: string, limit = 8): WidgetData {
   const today = toLocalDate(now)
   const t = nowTime(now)
   const items = expandRange(tasks, occs, addDays(today, -7), addDays(today, 7)).filter((x) => x.status !== 'cancelled')
-  const catColor = new Map(cats.map((c) => [c.id, COLORS[c.color] ?? COLORS.gray]))
+  const catColor = new Map(cats.map((c) => [c.id, catHex(c.color)]))
   const todayItems = items.filter((x) => x.date === today)
   const overdue = items.filter((x) => isOverdue(x, today, t))
   const active = items.filter((x) => x.status === 'active')
@@ -45,7 +43,7 @@ export function buildWidgetData(tasks: Task[], occs: Occurrence[], cats: Categor
       title: label(x, i),
       date: x.date!,
       time: x.time,
-      color: x.categoryId ? catColor.get(x.categoryId) ?? COLORS.gray : COLORS.gray,
+      color: x.categoryId ? catColor.get(x.categoryId) ?? catHex(null) : catHex(null),
       late: isOverdue(x, today, t),
     })),
     week: Array.from({ length: 7 }, (_, i) => {

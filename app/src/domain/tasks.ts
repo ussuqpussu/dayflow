@@ -1,6 +1,6 @@
 import { diffDays, isValidLocalDate, isValidLocalTime, nowTime } from './dates'
 import { validateRule, type RepeatRule } from './recurrence'
-import { PRIORITY_RANK, type LocalDate, type Priority, type Subtask, type Task } from './types'
+import { MAX_REMINDER_MIN, PRIORITY_RANK, type LocalDate, type Priority, type Subtask, type Task } from './types'
 
 /** Поля, которые пользователь заполняет в форме. */
 export interface TaskDraft {
@@ -78,7 +78,7 @@ export function validateDraft(d: TaskDraft): DraftErrors {
     const re = validateRule(d.repeat, d.date)
     if (re) e.repeat = re
   }
-  if (d.reminders.some((r) => !Number.isInteger(r) || r < 0)) e.reminders = 'Некорректное напоминание'
+  if (d.reminders.some((r) => !Number.isInteger(r) || r < 0 || r > MAX_REMINDER_MIN)) e.reminders = 'Напоминание — не раньше чем за 30 дней'
   else if (d.reminders.length && d.date === null) e.reminders = 'Для напоминания нужна дата'
   if (d.links.some((l) => !isHttpUrl(l))) e.links = 'Ссылка должна начинаться с http:// или https://'
   return e

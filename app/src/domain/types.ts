@@ -110,6 +110,24 @@ export const PRIORITIES: { value: Priority; label: string }[] = [
 
 export const PRIORITY_RANK: Record<Priority, number> = { urgent: 0, high: 1, normal: 2, low: 3 }
 
+/** Самое раннее напоминание — за 30 дней. */
+export const MAX_REMINDER_MIN = 30 * 24 * 60
+
+/** Подпись любого срока напоминания: «За 45 мин», «За 2 ч 30 мин», «За 5 дн.». */
+export function reminderLabel(min: number): string {
+  const preset = REMINDER_OPTIONS.find((o) => o.value === min)
+  if (preset) return preset.label
+  if (min <= 0) return 'В момент задачи'
+  if (min % 1440 === 0) {
+    const d = min / 1440
+    return d % 7 === 0 ? `За ${d / 7} нед.` : `За ${d} дн.`
+  }
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  if (!h) return `За ${m} мин`
+  return m ? `За ${h} ч ${m} мин` : `За ${h} ч`
+}
+
 export const REMINDER_OPTIONS: { value: number; label: string }[] = [
   { value: 0, label: 'В момент задачи' },
   { value: 15, label: 'За 15 мин' },
@@ -123,7 +141,6 @@ export const REMINDER_OPTIONS: { value: number; label: string }[] = [
 ]
 
 /** Цвета категорий: ключи CSS-переменных, чтобы цвет менялся вместе с темой. */
-export const CATEGORY_COLORS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'gray'] as const
 
 export const DEFAULT_CATEGORIES: Omit<Category, 'id'>[] = [
   { name: 'Работа', color: 'c2', order: 0, builtIn: true },
