@@ -7,6 +7,7 @@ import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
 import { BackupScreen } from './Backup'
 import { Icon } from './Icon'
 import { NotificationsScreen } from './Notifications'
+import { measureViewport } from './viewport'
 import { TaskRow } from './TaskRow'
 import { ACCENTS, ACCENT_SWATCH, repo, useAppearance, type ThemeChoice } from './store'
 
@@ -221,6 +222,25 @@ function About({ onBack }: { onBack: () => void }) {
         <div className="kv"><span className="muted">Установлено на экран «Домой»</span><span>{standalone ? 'да' : 'нет'}</span></div>
       </div>
       {!standalone && <div className="hint">Чтобы Safari не стёр данные, установите приложение: «Поделиться» → «На экран Домой».</div>}
+      <ViewportDiag />
     </div>
+  )
+}
+
+/** Замеры экрана для поиска ошибок раскладки на iPhone. */
+function ViewportDiag() {
+  const [v] = useState(() => measureViewport())
+  return (
+    <>
+      <div className="sect">Диагностика экрана</div>
+      <div className="card" style={{ padding: '6px 16px', fontVariantNumeric: 'tabular-nums' }}>
+        <div className="kv"><span className="muted">Экран</span><span>{v.screenH}</span></div>
+        <div className="kv"><span className="muted">Окно / видимая область</span><span>{v.innerH} / {v.visualH}</span></div>
+        <div className="kv"><span className="muted">Область для панелей</span><span>{v.fixedH}</span></div>
+        <div className="kv"><span className="muted">Отступы сверху / снизу</span><span>{v.safeTop} / {v.safeBottom}</span></div>
+        <div className="kv"><span className="muted">Поправка снизу</span><span>{v.gap}</span></div>
+      </div>
+      <div className="hint">Если внизу видна чёрная полоса — пришлите скриншот этого блока.</div>
+    </>
   )
 }

@@ -1,28 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="#000000"/>
-  <defs>
-    <clipPath id="card"><rect x="212" y="240" width="600" height="560" rx="108"/></clipPath>
-  </defs>
 
-  <!-- карточка-календарь в стиле трекера подписок -->
-  <rect x="212" y="240" width="600" height="560" rx="108" fill="#1c1c1e"/>
-  <rect x="212" y="240" width="600" height="150" fill="#a8cdff" clip-path="url(#card)"/>
-  <rect x="213.5" y="241.5" width="597" height="557" rx="106.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
-
-  <!-- кольца переплёта -->
-  <rect x="352" y="196" width="40" height="108" rx="20" fill="#e5e5ea"/>
-  <rect x="632" y="196" width="40" height="108" rx="20" fill="#e5e5ea"/>
+  <!-- Та же карточка, что у трекера подписок: одна семья приложений. -->
+  <rect x="212" y="232" width="600" height="560" rx="108" fill="#1c1c1e"/>
+  <rect x="213.5" y="233.5" width="597" height="557" rx="106.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
 
   <!-- выполнено -->
-  <circle cx="340" cy="482" r="46" fill="#30d158"/>
-  <path d="M318 482 l15 15 l29 -31" fill="none" stroke="#06240f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="418" y="464" width="300" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
+  <circle cx="340" cy="382" r="58" fill="#30d158" opacity="0.18"/>
+  <circle cx="340" cy="382" r="34" fill="#30d158"/>
+  <path d="M324 382 l11 11 l21 -23" fill="none" stroke="#06240f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="418" y="364" width="290" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
 
-  <!-- в работе -->
-  <circle cx="340" cy="602" r="40" fill="none" stroke="#a8cdff" stroke-width="12"/>
-  <rect x="418" y="584" width="240" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
+  <!-- запланировано -->
+  <circle cx="340" cy="512" r="58" fill="#a8cdff" opacity="0.18"/>
+  <circle cx="340" cy="512" r="34" fill="#a8cdff"/>
+  <rect x="418" y="494" width="230" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
 
   <!-- просрочено -->
-  <circle cx="340" cy="722" r="40" fill="none" stroke="#ff453a" stroke-width="12"/>
-  <rect x="418" y="704" width="270" height="36" rx="18" fill="#ff453a" opacity="0.75"/>
+  <circle cx="340" cy="642" r="58" fill="#ff453a" opacity="0.18"/>
+  <circle cx="340" cy="642" r="34" fill="#ff453a"/>
+  <rect x="418" y="624" width="260" height="36" rx="18" fill="#ff6961" opacity="0.9"/>
 </svg>

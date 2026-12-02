@@ -6,8 +6,10 @@ import './styles/tokens.css'
 import './styles/app.css'
 import { App } from './ui/App'
 import { initAppearance } from './ui/store'
+import { initViewportFix } from './ui/viewport'
 
 initAppearance()
+initViewportFix()
 void requestPersistentStorage()
 if ('serviceWorker' in navigator && import.meta.env.PROD) registerSW({ immediate: true })
 
