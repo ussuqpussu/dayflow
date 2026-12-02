@@ -230,6 +230,7 @@ function About({ onBack }: { onBack: () => void }) {
 /** Замеры экрана для поиска ошибок раскладки на iPhone. */
 function ViewportDiag() {
   const [v] = useState(() => measureViewport())
+  const [guides, setGuides] = useState(false)
   return (
     <>
       <div className="sect">Диагностика экрана</div>
@@ -240,7 +241,22 @@ function ViewportDiag() {
         <div className="kv"><span className="muted">Отступы сверху / снизу</span><span>{v.safeTop} / {v.safeBottom}</span></div>
         <div className="kv"><span className="muted">Поправка снизу</span><span>{v.gap}</span></div>
       </div>
-      <div className="hint">Если внизу видна чёрная полоса — пришлите скриншот этого блока.</div>
+      <button className="btn ghost" style={{ width: '100%', marginTop: 10 }} onClick={() => setGuides(!guides)}>
+        {guides ? 'Скрыть границы' : 'Показать границы экрана'}
+      </button>
+      <div className="hint">Если внизу видна чёрная полоса — нажмите кнопку и пришлите скриншот всего экрана.</div>
+      {guides && (
+        <>
+          {/* Красная — низ области для «прибитых» элементов, жёлтая — низ 100dvh, голубая — низ 100lvh, зелёная — низ документа. */}
+          <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, height: 6, background: '#ff3b30', zIndex: 99, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', left: '25%', width: '15%', top: 'calc(100dvh - 6px)', height: 6, background: '#ffd60a', zIndex: 99, pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', left: '45%', width: '15%', top: 'calc(100lvh - 6px)', height: 6, background: '#64d2ff', zIndex: 99, pointerEvents: 'none' }} />
+          <div style={{ position: 'fixed', left: 0, top: 0, bottom: 0, width: 6, background: '#30d158', zIndex: 99, pointerEvents: 'none' }} />
+          <div style={{ position: 'fixed', right: 8, top: '40%', zIndex: 99, background: '#000', color: '#fff', font: '600 12px -apple-system', padding: 8, borderRadius: 8, pointerEvents: 'none', whiteSpace: 'pre' }}>
+            {`экран ${v.screenH}\nокно ${window.innerHeight}\nclient ${document.documentElement.clientHeight}\nfixed ${v.fixedH}\nsafe ${v.safeTop}/${v.safeBottom}\nвид ${matchMedia('(display-mode: standalone)').matches ? 'standalone' : matchMedia('(display-mode: fullscreen)').matches ? 'fullscreen' : 'browser'}`}
+          </div>
+        </>
+      )}
     </>
   )
 }
