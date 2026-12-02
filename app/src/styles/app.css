@@ -279,3 +279,9 @@ h2 { font: 700 20px/1.2 var(--font-rounded); letter-spacing: -0.2px; }
 @media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .pill:not(.on) { background: var(--surface); } }
 :root[data-theme='light'] .sheet .seg { background: var(--surface-3); }
 @media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .sheet .seg { background: var(--surface-3); } }
+
+/* переключатель */
+.toggle { width: 51px; height: 31px; border-radius: 16px; background: var(--st-done); position: relative; flex: none; transition: background-color 0.2s; }
+.toggle::after { content: ''; position: absolute; left: 22px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: left 0.2s var(--ease); }
+.toggle.off { background: var(--surface-3); }
+.toggle.off::after { left: 2px; }

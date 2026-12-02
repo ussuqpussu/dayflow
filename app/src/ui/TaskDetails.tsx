@@ -8,6 +8,7 @@ import { move, remove, setDone, type Scope } from './actions'
 import { Icon } from './Icon'
 import { ScopeDialog } from './ScopeDialog'
 import { CatLabel } from './TaskRow'
+import { addSnooze, syncSchedule } from './push'
 import { repo, useTaskEvents } from './store'
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   occs: Occurrence[]
   today: string
   now: Date
+  /** Открыто по нажатию на уведомление: показать быстрые действия. */
+  fromPush?: boolean
   onBack: () => void
   onEdit: () => void
   onGone: () => void
@@ -52,11 +55,11 @@ function fmtWhen(s: string | null | undefined, today: string): string {
   return `${formatRelative(date, today)}${time ? `, ${time}` : ''}`
 }
 
-type Panel = null | 'snooze' | 'move' | 'more' | 'confirm-delete' | 'scope-delete'
+type Panel = null | 'snooze' | 'move' | 'more' | 'confirm-delete' | 'scope-delete' | 'push' | 'later'
 
-export function TaskDetails({ item: t, cat, occs, today, now, onBack, onEdit, onGone, notify }: Props) {
+export function TaskDetails({ item: t, cat, occs, today, now, fromPush, onBack, onEdit, onGone, notify }: Props) {
   const events = useTaskEvents(t.id)
-  const [panel, setPanel] = useState<Panel>(null)
+  const [panel, setPanel] = useState<Panel>(fromPush && t.status === 'active' ? 'push' : null)
   const [moveDate, setMoveDate] = useState(t.date ?? today)
   const [moveTime, setMoveTime] = useState(t.time ?? '')
   const late = isOverdue(t, today, nowTime(now))
@@ -262,6 +265,36 @@ export function TaskDetails({ item: t, cat, occs, today, now, onBack, onEdit, on
         ))}
       </div>
 
+      {(panel === 'push' || panel === 'later') && (
+        <>
+          <div className="dim" onClick={() => setPanel(null)} />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Действия по напоминанию">
+            <div className="grab" />
+            <div style={{ textAlign: 'center', margin: '4px 0 14px' }}>
+              <div className="muted small">Напоминание{t.date ? ` · ${formatRelative(t.date, today)}${t.time ? `, ${t.time}` : ''}` : ''}</div>
+              <h2 style={{ marginTop: 4, overflowWrap: 'anywhere' }}>{t.title}</h2>
+            </div>
+            {panel === 'push' ? (
+              <div className="acts" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <button className="act main" style={{ padding: '16px 0' }} onClick={() => run(() => setDone(t, true), 'Выполнено', () => setDone(t, false))}><Icon name="check" />Выполнена</button>
+                <button className="act" style={{ padding: '16px 0' }} onClick={() => setPanel(null)}><Icon name="x" />Не выполнена</button>
+                <button className="act" style={{ padding: '16px 0' }} onClick={() => setPanel('move')}><Icon name="move" />Перенести</button>
+                <button className="act" style={{ padding: '16px 0' }} onClick={() => setPanel('later')}><Icon name="snooze" />Напомнить позже</button>
+              </div>
+            ) : (
+              <div className="chips" style={{ justifyContent: 'center' }}>
+                {([[15, '+15 мин'], [60, '+1 час'], [180, '+3 часа'], [24 * 60, 'Завтра']] as [number, string][]).map(([m, label]) => (
+                  <button key={m} className="pill" onClick={() => run(async () => {
+                    await addSnooze({ id: t.id, orig: t.occ?.originalDate ?? null, at: now.getTime() + m * 60_000 })
+                    await syncSchedule(true)
+                  }, `Напомню ${label === 'Завтра' ? 'завтра' : `через ${label.slice(1)}`}`)}>{label}</button>
+                ))}
+              </div>
+            )}
+            {panel === 'later' && <div className="hint" style={{ textAlign: 'center' }}>Нужны включённые уведомления и интернет, чтобы напоминание дошло до сервера.</div>}
+          </div>
+        </>
+      )}
       {panel === 'confirm-delete' && (
         <>
           <div className="dim alert-dim" onClick={() => setPanel(null)} />

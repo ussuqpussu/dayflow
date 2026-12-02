@@ -6,10 +6,11 @@ import { compareTasks } from '../domain/tasks'
 import { CATEGORY_COLORS, type Category, type Task } from '../domain/types'
 import { BackupScreen } from './Backup'
 import { Icon } from './Icon'
+import { NotificationsScreen } from './Notifications'
 import { TaskRow } from './TaskRow'
 import { ACCENTS, ACCENT_SWATCH, repo, useAppearance, type ThemeChoice } from './store'
 
-export type MoreSub = null | 'all' | 'archive' | 'trash' | 'cats' | 'look' | 'about' | 'backup'
+export type MoreSub = null | 'all' | 'archive' | 'trash' | 'cats' | 'look' | 'about' | 'backup' | 'notify'
 type Sub = MoreSub
 
 interface Props {
@@ -53,6 +54,7 @@ export function More(props: Props) {
   if (sub === 'look') return <Look onBack={back} />
   if (sub === 'about') return <About onBack={back} />
   if (sub === 'backup') return <BackupScreen onBack={back} notify={notify} />
+  if (sub === 'notify') return <NotificationsScreen cats={cats} onBack={back} notify={notify} />
 
   const mi = (icon: string, color: string, title: string, value: string | number | null, go: Sub) => (
     <button className="mi press" onClick={() => setSub(go)}>
@@ -72,11 +74,12 @@ export function More(props: Props) {
       </div>
       <div className="gap" />
       <div className="menu">
+        {mi('bell', 'var(--st-late)', 'Уведомления', null, 'notify')}
         {mi('down', 'var(--c3)', 'Резервные копии', null, 'backup')}
         {mi('theme', 'var(--c2)', 'Оформление', null, 'look')}
         {mi('info', 'var(--gray)', 'О приложении', '0.2', 'about')}
       </div>
-      <div className="hint">Уведомления, синхронизация и виджеты появятся здесь на следующих этапах.</div>
+      <div className="hint">Синхронизация и виджеты появятся здесь на следующих этапах.</div>
     </div>
   )
 }

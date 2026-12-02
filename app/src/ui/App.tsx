@@ -10,6 +10,7 @@ import { backupOverdue, useBackupAge } from './Backup'
 import { More, type MoreSub } from './More'
 import { TaskDetails } from './TaskDetails'
 import { TaskSheet } from './TaskSheet'
+import { scheduleSync, syncSchedule } from './push'
 import { repo, useCategories, useNow, useOccurrences, useTasks } from './store'
 
 type Tab = 'home' | 'cal' | 'stats' | 'more'
@@ -42,6 +43,35 @@ export function App() {
 
   // Чистим корзину от задач старше 30 дней при запуске.
   useEffect(() => { void repo.purgeTrash() }, [])
+
+  // Открытие задачи из уведомления: ?open=<id>&orig=<дата повторения>.
+  const [fromPush, setFromPush] = useState(false)
+  useEffect(() => {
+    const openFromUrl = (href: string) => {
+      const u = new URL(href, location.origin)
+      const id = u.searchParams.get('open')
+      if (!id) return
+      setOpen({ id, orig: u.searchParams.get('orig') })
+      setFromPush(true)
+      history.replaceState(null, '', '/')
+    }
+    openFromUrl(location.href)
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'open' && typeof e.data.url === 'string') openFromUrl(e.data.url)
+    }
+    navigator.serviceWorker?.addEventListener('message', onMsg)
+    const onVis = () => document.visibilityState === 'visible' && void syncSchedule()
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', onMsg)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+  }, [])
+
+  // Любое изменение задач пересчитывает расписание напоминаний и значок (с задержкой, без лишних запросов).
+  useEffect(() => {
+    if (tasks && occs) scheduleSync()
+  }, [tasks, occs])
 
   const notify = (text: string, undo?: () => void) => {
     window.clearTimeout(timer.current)
@@ -90,14 +120,15 @@ export function App() {
         occs={occs}
         today={today}
         now={now}
-        onBack={() => setOpen(null)}
+        fromPush={fromPush}
+        onBack={() => { setOpen(null); setFromPush(false) }}
         onEdit={() => setSheet({ ref: refOf(opened) })}
-        onGone={() => setOpen(null)}
+        onGone={() => { setOpen(null); setFromPush(false) }}
         notify={notify}
       />
     )
   } else if (tab === 'home') {
-    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => setTab('more')}
+    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => { setMoreSub('notify'); setTab('more') }}
       backupDue={backupAge.loaded && backupOverdue(backupAge.days) && tasks.some((t) => t.deletedAt === null)}
       backupDays={backupAge.days} onBackup={() => { setMoreSub('backup'); setTab('more') }} />
   } else if (tab === 'cal') {
