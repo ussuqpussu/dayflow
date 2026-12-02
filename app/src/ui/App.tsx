@@ -4,6 +4,7 @@ import type { TaskDraft } from '../domain/tasks'
 import { setDone } from './actions'
 import { Calendar } from './Calendar'
 import { Home } from './Home'
+import { Stats } from './Stats'
 import { Icon } from './Icon'
 import { backupOverdue, useBackupAge } from './Backup'
 import { More, type MoreSub } from './More'
@@ -107,15 +108,7 @@ export function App() {
   } else if (tab === 'more') {
     content = <More tasks={tasks} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} notify={notify} sub={moreSub} setSub={setMoreSub} />
   } else {
-    content = (
-      <div className="screen">
-        <h1>Статистика</h1>
-        <div className="card empty">
-          <b>Будет на следующем этапе</b>
-          Статистика по журналу выполнения — отдельный этап.
-        </div>
-      </div>
-    )
+    content = <Stats tasks={tasks} occs={occs} cats={cats} today={today} />
   }
 
   const tabBtn = (id: Tab, icon: string, label: string) => (

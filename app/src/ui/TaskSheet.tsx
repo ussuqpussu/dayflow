@@ -4,6 +4,7 @@ import { addDays, formatRelative } from '../domain/dates'
 import { uuidv7 } from '../domain/id'
 import { draftFromTask, emptyDraft, validateDraft, type DraftErrors, type DraftField, type TaskDraft } from '../domain/tasks'
 import { expandRange, type Item } from '../domain/expand'
+import { parsePhrase } from '../domain/parse'
 import { describeRule, mondayIndex, type RepeatFreq, type RepeatRule } from '../domain/recurrence'
 import { PRIORITIES, REMINDER_OPTIONS, type Category, type Occurrence, type Task } from '../domain/types'
 import type { Scope } from './actions'
@@ -129,6 +130,7 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
           <textarea className="note-in" placeholder="Заметка" value={d.note} onChange={(e) => set('note', e.target.value)} rows={2} />
         </div>
         {err('title')}
+        {!task && <QuickParse text={d.title} today={today} onApply={(patch) => setD((p) => ({ ...p, ...patch }))} />}
 
         <div className="sect">Когда</div>
         <div className="chips">
@@ -347,6 +349,55 @@ function RepeatEditor({ value: r, anchor, onChange }: { value: RepeatRule | null
           <div className="hint" style={{ marginTop: 10 }}>{describeRule(r, anchor)}</div>
         </>
       )}
+    </div>
+  )
+}
+
+/**
+ * Подсказка быстрого ввода: показывает, что распознано в названии, и применяет только после нажатия.
+ * Если есть неоднозначность (например, «в 3»), сначала нужно выбрать вариант.
+ */
+function QuickParse({ text, today, onApply }: { text: string; today: string; onApply: (p: Partial<TaskDraft>) => void }) {
+  const parsed = useMemo(() => parsePhrase(text, today), [text, today])
+  const [picked, setPicked] = useState<Record<number, string>>({})
+  useEffect(() => setPicked({}), [text])
+  if (!parsed.spans.length || (!parsed.date && !parsed.time && !parsed.repeat)) return null
+  const unresolved = parsed.choices.some((_, i) => picked[i] === undefined)
+  let date = parsed.date
+  let time = parsed.time
+  parsed.choices.forEach((c, i) => {
+    if (picked[i] === undefined) return
+    if (c.kind === 'time') time = picked[i]
+    else date = picked[i]
+  })
+  const timeOpen = parsed.choices.some((c, i) => c.kind === 'time' && picked[i] === undefined)
+  const dateOpen = parsed.choices.some((c, i) => c.kind === 'date' && picked[i] === undefined)
+  const parts = [
+    date && !dateOpen && formatRelative(date, today),
+    !timeOpen && time,
+    parsed.repeat && describeRule(parsed.repeat, date),
+  ].filter(Boolean)
+  return (
+    <div className="card" style={{ marginTop: 10, padding: '12px 14px', background: 'var(--tint)' }}>
+      <div className="muted small" style={{ fontWeight: 600 }}>Распознано</div>
+      <div style={{ fontSize: 15, margin: '4px 0 2px', fontWeight: 600 }}>{parsed.title || 'Без названия'}</div>
+      <div className="chips" style={{ marginTop: 6 }}>
+        {parts.map((x) => <span key={x as string} className="pill on" style={{ fontSize: 13, padding: '5px 10px' }}>{x}</span>)}
+      </div>
+      {parsed.choices.map((c, i) => (
+        <div key={i} style={{ marginTop: 10 }}>
+          <div className="small" style={{ color: 'var(--tx-wait)', fontWeight: 600 }}>{c.question}</div>
+          <div className="chips" style={{ marginTop: 6 }}>
+            {c.options.map((o) => (
+              <button key={o.value} className={`pill ${picked[i] === o.value ? 'on' : ''}`} onClick={() => setPicked((p) => ({ ...p, [i]: o.value }))}>{o.label}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <button className="btn" style={{ width: '100%', marginTop: 12, padding: 10 }} disabled={unresolved || !parsed.title}
+        onClick={() => onApply({ title: parsed.title, date, time: date ? time : null, ...(parsed.repeat ? { repeat: parsed.repeat } : {}) })}>
+        {unresolved ? 'Сначала выберите вариант' : 'Применить'}
+      </button>
     </div>
   )
 }
