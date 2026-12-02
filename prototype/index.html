@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DayFlow — прототип</title>
+<title>DayFlow — прототип (утверждённый стиль)</title>
 <style>
 :root{
   --font-text:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;
@@ -276,6 +276,88 @@ svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-l
 [data-theme=light] .lbl{color:#222}
 .cap{font:600 13px var(--font-text);color:#fff;opacity:.9;margin:0 0 10px 4px}
 [data-theme=light] .cap{color:#222}
+
+/* ===== v2: по дизайн-промпту ===== */
+.ctitle{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ctitle h3{font:700 1.25rem var(--font-rounded);letter-spacing:-.2px}
+.ctitle .n{color:var(--label-2);font:600 1.1rem var(--font-rounded)}
+.ghead .all{margin-left:auto;color:var(--accent);font-weight:600;font-size:16px}
+.ctitle .all{margin-left:auto;color:var(--accent);font-weight:600;font-size:16px}
+.ctitle .fbtn{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:var(--label)}
+.ctitle .fbtn svg{width:20px;height:20px}
+.bignum{text-align:center;margin:18px 0 4px}
+.bignum .cap{font-size:15px;color:var(--label-2);display:inline-flex;align-items:center;gap:8px}
+.bignum .cap svg{width:20px;height:20px}
+.bignum b{display:block;font:800 64px/1.05 var(--font-rounded);letter-spacing:-1.5px;margin:4px 0}
+.bignum .line{font-size:15px;color:var(--label-2)}
+.caps{display:flex;gap:8px;justify-content:center;margin:12px 0 18px;flex-wrap:wrap}
+.caps .pill{background:var(--surface);font-size:14px}
+.caps .pill i{width:8px;height:8px;border-radius:50%}
+.rib{display:flex;gap:10px;overflow:hidden}
+.rt{flex:none;width:124px;background:var(--surface-2);border-radius:var(--r-tile);padding:12px}
+.rt .ico{width:38px;height:38px;color:#fff}
+.rt b{display:block;font-size:15px;font-weight:600;margin-top:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt span{display:block;font-size:13px;color:var(--label-2);margin-top:3px}
+.rt.on{background:var(--accent);color:var(--on-accent)}
+.rt.on span{color:var(--on-accent);opacity:.8}
+.dayrib .rt{width:62px;text-align:center;padding:10px 0}
+.dayrib .rt small{display:block;font-size:12px;color:var(--label-2);font-weight:600}
+.dayrib .rt.on small{color:var(--on-accent);opacity:.8}
+.dayrib .rt b{margin:2px 0;font:700 20px var(--font-rounded)}
+.dayrib .rt i{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:0 auto}
+.dayrib .rt.on i{background:var(--on-accent)}
+.banner{border-radius:var(--r-card);padding:16px 18px;color:#fff;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--g1),var(--g2))}
+:root,[data-theme=dark]{--g1:#1d4ed8;--g2:#3e8ed0}
+[data-theme=light]{--g1:#1e40af;--g2:#2f6fa8}
+.banner .tx{flex:1;font-size:14px;line-height:1.35;color:rgba(255,255,255,.88)}
+.banner .tx b{display:block;color:#fff;font-size:16px}
+.banner .wbtn{background:#fff;color:#0b0b0f;border-radius:var(--r-pill);padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.banner.red{background:color-mix(in srgb,var(--st-late) 18%,var(--surface));color:var(--label)}
+.banner.red .tx{color:var(--label)}
+.banner.red .tx b{color:var(--tx-late)}
+.subh{font-size:13px;font-weight:700;color:var(--label-2);text-transform:uppercase;letter-spacing:.3px;margin:6px 0 2px}
+.subh.red{color:var(--tx-late)}
+.card .list{background:none;padding:0;margin:0 -18px}
+.card .list .task{padding:11px 18px}
+.card .list .task+.task:before{left:56px}
+.titlebar{display:flex;align-items:center;margin:14px 4px 16px}
+.titlebar h1{margin:0}
+.titlebar .btn{margin-left:auto;display:inline-flex;gap:8px;align-items:center;padding:11px 18px}
+.titlebar .btn svg{width:20px;height:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two .card{padding:16px}
+.two .card b{display:block;font:800 30px var(--font-rounded);margin:6px 0 2px}
+.two .card span{font-size:14px;color:var(--label-2)}
+.sharebar{display:flex;gap:4px;margin-top:14px;height:12px}
+.sharebar i{border-radius:6px;display:block;height:100%}
+.capsel{display:inline-flex;gap:8px;background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);padding:8px 16px;font:700 16px var(--font-rounded)}
+.vbars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:14px}
+.vbars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}
+.vbars i{display:block;width:100%;border-radius:9px;background:var(--surface-3)}
+.vbars .on i{background:var(--accent)}
+.vbars small{font-size:12px;color:var(--label-2);font-weight:600}
+.vbars .on small{color:var(--label);font-weight:800}
+.donut{width:190px;height:190px;margin:6px auto 14px;position:relative}
+.donut b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 30px var(--font-rounded);text-align:center;line-height:1}
+.donut b small{display:block;font:500 13px var(--font-text);color:var(--label-2);margin-top:4px}
+.hero2{background:var(--surface);border-radius:var(--r-card);padding:16px;margin-bottom:12px}
+.hero2 .input{font-size:22px;text-align:center}
+.timebig{text-align:center;font:800 54px/1 var(--font-rounded);letter-spacing:-1px;margin:14px 0 12px}
+.timebig small{font-size:22px;color:var(--label-2);font-weight:700}
+.caprow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.caprow .pill{background:var(--surface-3)}
+[data-theme=light] .caprow .pill{background:var(--surface-2)}
+.caprow .pill.on{background:var(--accent)}
+.pop{display:flex;gap:8px;overflow:hidden;margin:0 -16px;padding:0 16px}
+.pop .pill{background:var(--surface);flex:none}
+.pop .pill .ico{width:26px;height:26px;border-radius:8px;color:#fff}
+.pop .pill .ico svg{width:15px;height:15px}
+.rows{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
+.rows .field{background:none}
+.rows .field .v{color:var(--accent)}
+.mi .ico.c{color:#fff}
+[data-theme=light] .sheet .hero2,[data-theme=light] .sheet .rows,[data-theme=light] .sheet .pop .pill{background:var(--surface)}
+.sheet .hero2,.sheet .rows,.sheet .pop .pill{background:var(--surface-2)}
 </style>
 </head>
 <body>
@@ -353,7 +435,7 @@ S.home=()=>`<div class="screen">
   ${task({t:'Оплатить интернет',c:'fin',date:'30 нояб.',late:1})}
  </div>
  <div class="gap"></div>
- <div class="ghead"><h2>Сегодня</h2><span class="n">4</span><span class="chev">${ic('chev')}</span></div>
+ <div class="ghead"><h2>Сегодня</h2><span class="n">4</span><span class="all">Все</span></div>
  <div class="list">
   ${task({t:'Созвон с Борисом',c:'meet',time:'11:00',soon:'через 40 мин',note:1})}
   ${task({t:'Теория в автошколе',c:'study',time:'15:30',rep:1,sub:'2/5',p:'high'})}
@@ -379,7 +461,7 @@ S['home-groups']=()=>`<div class="screen" style="padding-top:8px">
 </div>${tabbar('home')}`;
 
 const monthDots={7:['var(--st-done)'],9:['var(--accent)','var(--accent)'],2:['var(--st-done)','var(--st-wait)','var(--st-late)'],1:['var(--st-late)'],3:['var(--accent)'],4:['var(--accent)','var(--accent)'],6:['var(--accent)'],11:['var(--accent)'],14:['var(--accent)'],16:['var(--accent)'],18:['var(--accent)','var(--accent)'],21:['var(--accent)'],23:['var(--accent)'],25:['var(--accent)'],28:['var(--accent)'],30:['var(--accent)']};
-const calTop=(mode)=>`<div class="row" style="margin:14px 4px 14px"><h1 style="margin:0">Календарь</h1><span class="sp"></span><span class="pill">Сегодня</span></div>
+const calTop=(mode)=>`<div class="row" style="margin:14px 4px 14px"><h1 style="margin:0">Календарь</h1><span class="sp"></span><span class="pill on">${ic('cal','style="width:17px;height:17px"')}Сегодня</span></div>
  <div class="seg">${['Месяц','Неделя','День'].map(m=>`<span class="${m===mode?'on':''}">${m}</span>`).join('')}</div>`;
 S['cal-month']=()=>`<div class="screen">${calTop('Месяц')}
  <div class="card" style="margin-top:12px;padding:6px 10px 6px">
@@ -438,8 +520,8 @@ S.create=()=>`${S.home()}<div class="dim"></div>
  <div class="gap"></div>
  <div class="fields">
   <div class="field"><span class="ico" style="color:var(--accent)">${ic('alarm')}</span>Напоминание<span class="v a">В момент, за 15 мин</span></div>
-  <div class="field"><span class="ico" style="color:var(--c2)">${ic('tag')}</span>Категория<span class="v">${cat('work')}</span></div>
-  <div class="field"><span class="ico" style="color:var(--pr-high)">${ic('flag')}</span>Приоритет<span class="v">Обычный</span></div>
+  <div class="field"><span class="ico" style="color:var(--c2)">${ic('tag')}</span>Категория<span class="v a">Работа</span></div>
+  <div class="field"><span class="ico" style="color:var(--pr-high)">${ic('flag')}</span>Приоритет<span class="v a">Обычный</span></div>
   <div class="field"><span class="ico">${ic('note')}</span><span class="muted">Заметка</span></div>
  </div>
  <div class="more">Ещё параметры: начало, длительность, срок, подзадачи, ссылки ${ic('chev')}</div>
@@ -526,7 +608,7 @@ S.stats=()=>`<div class="screen">
   <div class="muted" style="font-size:15px">Выполнено за 30 нояб. – 6 дек.</div>
   <div class="row" style="align-items:baseline;margin:6px 0 4px"><span class="big">78%</span><span class="delta">▲ 12% к прошлой</span></div>
   <div class="muted small">18 из 23 задач</div>
-  <div class="bars">${[['Пн',80,6],['Вт',100,4],['Ср',33,6,1],['Чт',0,3],['Пт',0,5],['Сб',0,1],['Вс',0,2]].map(([d,p,n,on])=>`<div class="${on?'on':''}"><i style="height:${20+n*14}px"><em style="height:${p}%"></em></i><small>${d}</small></div>`).join('')}</div>
+  <div style="margin-top:14px"><span class="capsel">Ср, 2 дек. · 2 из 6</span></div><div class="bars">${[['Пн',80,6],['Вт',100,4],['Ср',33,6,1],['Чт',0,3],['Пт',0,5],['Сб',0,1],['Вс',0,2]].map(([d,p,n,on])=>`<div class="${on?'on':''}"><i style="height:${20+n*14}px"><em style="height:${p}%"></em></i><small>${d}</small></div>`).join('')}</div>
  </div>
  <div class="gap"></div>
  <div class="kpis">
@@ -543,23 +625,23 @@ S.stats=()=>`<div class="screen">
 S.more=()=>`<div class="screen">
  <h1>Ещё</h1>
  <div class="menu">
-  <div class="mi"><span class="ico">${ic('list')}</span>Все задачи<span class="v">48${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('archive')}</span>Архив<span class="v">${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('trash')}</span>Корзина<span class="v">2${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('folder')}</span>Категории<span class="v">8${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c2)">${ic('list')}</span>Все задачи<span class="v"><span style="color:var(--accent)">48</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c4)">${ic('archive')}</span>Архив<span class="v">${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:#8e8e93">${ic('trash')}</span>Корзина<span class="v"><span style="color:var(--accent)">2</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c5)">${ic('folder')}</span>Категории<span class="v"><span style="color:var(--accent)">8</span>${ic('right')}</span></div>
  </div>
  <div class="gap"></div>
  <div class="menu">
-  <div class="mi"><span class="ico">${ic('bell')}</span>Уведомления<span class="v">Вкл.${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('theme')}</span>Оформление<span class="v">Авто${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('cloud')}</span>Синхронизация<span class="v">Выкл.${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('widget')}</span>Виджеты iPhone<span class="v">${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--st-late)">${ic('bell')}</span>Уведомления<span class="v"><span style="color:var(--accent)">Вкл.</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c2)">${ic('theme')}</span>Оформление<span class="v"><span style="color:var(--accent)">Авто</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c7)">${ic('cloud')}</span>Синхронизация<span class="v"><span style="color:var(--accent)">Выкл.</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c3)">${ic('widget')}</span>Виджеты iPhone<span class="v">${ic('right')}</span></div>
  </div>
  <div class="gap"></div>
  <div class="menu">
-  <div class="mi"><span class="ico">${ic('down')}</span>Сохранить копию<span class="v">3 дня назад${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('up')}</span>Восстановить из копии<span class="v">${ic('right')}</span></div>
-  <div class="mi"><span class="ico">${ic('info')}</span>О приложении<span class="v">1.0${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c3)">${ic('down')}</span>Сохранить копию<span class="v"><span style="color:var(--accent)">3 дня назад</span>${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:var(--c1)">${ic('up')}</span>Восстановить из копии<span class="v">${ic('right')}</span></div>
+  <div class="mi"><span class="ico c" style="background:#8e8e93">${ic('info')}</span>О приложении<span class="v"><span style="color:var(--accent)">1.0</span>${ic('right')}</span></div>
  </div>
 </div>${tabbar('more')}`;
 
@@ -603,6 +685,7 @@ S.widgets=()=>`<div class="wall"></div><div class="wscreen">
   <div class="wl"><i style="background:var(--st-late)"></i><div style="color:var(--tx-late)">Правки «Север»<span>просрочено со вчера</span></div><em></em></div>
  </div><div class="lbl">Средний</div></div>
 </div>`;
+
 
 const p=new URLSearchParams(location.search);
 document.documentElement.dataset.theme=p.get('t')||'dark';
