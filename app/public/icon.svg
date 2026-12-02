@@ -1,23 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#000000"/>
-
-  <!-- Та же карточка, что у трекера подписок: одна семья приложений. -->
-  <rect x="212" y="232" width="600" height="560" rx="108" fill="#1c1c1e"/>
-  <rect x="213.5" y="233.5" width="597" height="557" rx="106.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
-
-  <!-- выполнено -->
-  <circle cx="340" cy="382" r="58" fill="#30d158" opacity="0.18"/>
-  <circle cx="340" cy="382" r="34" fill="#30d158"/>
-  <path d="M324 382 l11 11 l21 -23" fill="none" stroke="#06240f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="418" y="364" width="290" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
-
-  <!-- запланировано -->
-  <circle cx="340" cy="512" r="58" fill="#a8cdff" opacity="0.18"/>
-  <circle cx="340" cy="512" r="34" fill="#a8cdff"/>
-  <rect x="418" y="494" width="230" height="36" rx="18" fill="#ffffff" opacity="0.22"/>
-
-  <!-- просрочено -->
-  <circle cx="340" cy="642" r="58" fill="#ff453a" opacity="0.18"/>
-  <circle cx="340" cy="642" r="34" fill="#ff453a"/>
-  <rect x="418" y="624" width="260" height="36" rx="18" fill="#ff6961" opacity="0.9"/>
+  <!-- 3. Прогресс дня: плавный переход цвета по кольцу, как индикатор; в конце светящаяся точка -->
+  <defs>
+    <linearGradient id="p" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#30d158"/><stop offset="0.5" stop-color="#a8cdff"/><stop offset="1" stop-color="#bf8cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#000"/>
+  <rect x="212" y="212" width="600" height="600" rx="120" fill="#1c1c1e"/>
+  <rect x="213.5" y="213.5" width="597" height="597" rx="118.5" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="3"/>
+  <circle cx="512" cy="512" r="200" fill="none" stroke="#3a3a3c" stroke-width="58"/>
+  <path d="M512 312 A200 200 0 1 1 312 512" fill="none" stroke="url(#p)" stroke-opacity="0.22" stroke-width="110" stroke-linecap="round"/>
+  <path d="M512 312 A200 200 0 1 1 312 512" fill="none" stroke="url(#p)" stroke-width="58" stroke-linecap="round"/>
+  <circle cx="312" cy="512" r="18" fill="#fff"/>
+  <path d="M444 516 L496 568 L590 466" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
