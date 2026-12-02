@@ -382,3 +382,15 @@ html:has(.sheet), html:has(.sheet) body { overflow: hidden; }
   .tabbar, .sheet { margin: 0; }
 }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, -48%); } }
+
+/* Окно шире 1200 px: список и задача рядом. Правая колонка прокручивается отдельно. */
+@media (min-width: 1200px) {
+  main.split { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(400px, 520px); align-items: start; height: 100vh; height: 100dvh; }
+  .split-list, .split-pane { height: 100vh; height: 100dvh; overflow-y: auto; }
+  .split-list .screen { max-width: 760px; padding: 24px 32px 48px; }
+  .split-pane { border-left: 1px solid var(--sep); background: var(--bg); }
+  .split-pane .screen { max-width: none; padding: 24px 28px 48px; }
+  .pane-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px; text-align: center; color: var(--label-2); }
+  .pane-empty svg { width: 40px; height: 40px; color: var(--label-3); margin-bottom: 6px; }
+  .pane-empty b { color: var(--label); font-size: 17px; }
+}

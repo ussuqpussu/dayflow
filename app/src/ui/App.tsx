@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { expandRange, asItem, type Item } from '../domain/expand'
 import type { TaskDraft } from '../domain/tasks'
 import { setDone } from './actions'
@@ -149,12 +149,21 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [today])
 
+  // Окно шире 1200 px: список и открытая задача рядом, как в почте.
+  const split = useSyncExternalStore(
+    (cb) => { const mq = matchMedia('(min-width: 1200px)'); mq.addEventListener('change', cb); return () => mq.removeEventListener('change', cb) },
+    () => matchMedia('(min-width: 1200px)').matches,
+  )
+
   if (!tasks || !occs) return <div className="screen"><div className="empty">Загрузка…</div></div>
 
   const opened = resolve(open)
   let content
+  let detail = null
+  // Рядом со списком задача открывается только на Главной и в Календаре.
+  const paired = split && (tab === 'home' || tab === 'cal')
   if (open && opened) {
-    content = (
+    detail = (
       <TaskDetails
         key={opened.key}
         item={opened}
@@ -169,6 +178,9 @@ export function App() {
         notify={notify}
       />
     )
+  }
+  if (detail && !paired) {
+    content = detail
   } else if (tab === 'home') {
     content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => { setMoreSub('notify'); setTab('more') }}
       backupDue={backupAge.loaded && backupOverdue(backupAge.days) && tasks.some((t) => t.deletedAt === null)}
@@ -185,7 +197,7 @@ export function App() {
   }
 
   const tabBtn = (id: Tab, icon: string, label: string) => (
-    <button className={`tab ${tab === id && !opened ? 'on' : ''}`} onClick={() => { setOpen(null); if (id === 'more' && tab === 'more') setMoreSub(null); setTab(id) }} aria-current={tab === id && !opened ? 'page' : undefined}>
+    <button className={`tab ${tab === id && (!opened || paired) ? 'on' : ''}`} onClick={() => { setOpen(null); if (id === 'more' && tab === 'more') setMoreSub(null); setTab(id) }} aria-current={tab === id && (!opened || paired) ? 'page' : undefined}>
       <Icon name={icon} />{label}
     </button>
   )
@@ -195,7 +207,16 @@ export function App() {
 
   return (
     <>
-      <main>{content}</main>
+      {paired ? (
+        <main className="split">
+          <div className="split-list">{content}</div>
+          <aside className="split-pane" aria-label="Задача">
+            {detail ?? <div className="pane-empty"><Icon name="list" /><b>Задача не выбрана</b><span>Нажмите на задачу в списке, чтобы увидеть подробности</span></div>}
+          </aside>
+        </main>
+      ) : (
+        <main>{content}</main>
+      )}
       <nav className="tabbar" aria-label="Разделы">
         <div className="side-brand" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={28} height={28} />DayFlow</div>
         {tabBtn('home', 'list', 'Главная')}
