@@ -53,7 +53,7 @@ export function App() {
       if (!id) return
       setOpen({ id, orig: u.searchParams.get('orig') })
       setFromPush(true)
-      history.replaceState(null, '', '/')
+      history.replaceState(null, '', import.meta.env.BASE_URL)
     }
     openFromUrl(location.href)
     const onMsg = (e: MessageEvent) => {

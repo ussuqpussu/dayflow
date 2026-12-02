@@ -54,7 +54,9 @@ self.addEventListener('push', (event) => {
 // Нажатие открывает приложение на нужной задаче. Кнопок прямо в уведомлении iOS не показывает.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = new URL((event.notification.data as { url?: string } | null)?.url ?? '/', self.registration.scope).href
+  // Пути в уведомлениях считаются от папки приложения: «/?open=…» → «<scope>?open=…» (сайт может жить в подпапке).
+  const path = (event.notification.data as { url?: string } | null)?.url ?? '/'
+  const url = new URL(path.replace(/^\/+/, ''), self.registration.scope).href
   event.waitUntil(
     (async () => {
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })

@@ -3,7 +3,11 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// На GitHub Pages сайт живёт в подпапке репозитория: BASE_PATH=/dayflow/
+const base = process.env.BASE_PATH ?? '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -14,13 +18,13 @@ export default defineConfig({
       filename: 'sw.ts',
       includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        id: '/',
+        id: base,
         name: 'DayFlow — ежедневник',
         short_name: 'DayFlow',
         description: 'Задачи, календарь и напоминания. Работает без интернета.',
         lang: 'ru',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#000000',

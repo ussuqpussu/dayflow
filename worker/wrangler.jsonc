@@ -15,8 +15,8 @@
     }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://dayflow-cf0.pages.dev,http://localhost:5173,http://localhost:4173",
-    "VAPID_SUBJECT": "https://dayflow-cf0.pages.dev/"
+    "ALLOWED_ORIGINS": "https://ussuqpussu.github.io,https://dayflow-cf0.pages.dev,http://localhost:5173,http://localhost:4173",
+    "VAPID_SUBJECT": "https://ussuqpussu.github.io/dayflow/"
   }
   // Секреты: VAPID_PUBLIC_KEY и VAPID_PRIVATE_KEY (`npx wrangler secret put ...`). В репозиторий не коммитятся.
 }
