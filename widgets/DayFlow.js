@@ -5,9 +5,8 @@
 
 const API = '__API__'
 const TOKEN = '__TOKEN__'
-// Что открывать по нажатию. iOS не даёт открыть приложение с экрана «Домой» по ссылке — ссылка уходит в Safari.
-// Обход: команда в приложении «Команды», которая открывает DayFlow. Пусто — открывается сайт.
-const SHORTCUT = '__SHORTCUT__'
+// По нажатию на виджет iOS не даёт открыть приложение с экрана «Домой»: ссылка ушла бы в Safari,
+// где хранилище отдельное и задач нет. Поэтому нажатие открывает Scriptable, а скрипт показывает полный список задач.
 
 const C = {
   bg: new Color('#1c1c1e'),
@@ -115,7 +114,6 @@ async function build() {
     emptyText(w, error === 'not found' ? 'Откройте DayFlow, чтобы виджет получил задачи' : 'Нет связи с DayFlow')
     return w
   }
-  w.url = SHORTCUT ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}` : data.url
   // Если сводка вчерашняя, «сегодня» считаем по часам телефона.
   const tasks = (data.tasks || []).filter((t) => t.date >= addDays(today, -7))
   const left = data.today === today ? data.counts.left : tasks.filter((t) => t.date === today).length
@@ -213,7 +211,72 @@ function addDays(s, n) {
   return localDate(d)
 }
 
-const widget = await build()
-if (config.runsInWidget) Script.setWidget(widget)
-else await widget.presentMedium()
+/** Полный список задач внутри Scriptable — открывается по нажатию на виджет. */
+async function showList() {
+  const { data, offline } = await load()
+  const now = new Date()
+  const today = localDate(now)
+  const t = new UITable()
+  t.showSeparators = true
+  const head = new UITableRow()
+  head.isHeader = true
+  head.height = 60
+  const d = new Date()
+  const title = head.addText('DayFlow', data ? `${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}${offline ? ' · без сети' : ''}` : 'нет данных')
+  title.titleFont = Font.boldRoundedSystemFont(22)
+  title.subtitleColor = C.muted
+  t.addRow(head)
+  if (!data) {
+    const r = new UITableRow()
+    r.addText('Откройте DayFlow на телефоне, чтобы виджет получил задачи')
+    t.addRow(r)
+    await t.present()
+    return
+  }
+  const tasks = (data.tasks || []).filter((x) => x.date >= addDays(today, -7))
+  const groups = [
+    ['Просрочено', tasks.filter((x) => isLate(x, today, now))],
+    ['Сегодня', tasks.filter((x) => x.date === today && !isLate(x, today, now))],
+    ['Дальше', tasks.filter((x) => x.date > today)],
+  ]
+  for (const [name, list] of groups) {
+    if (!list.length) continue
+    const g = new UITableRow()
+    g.height = 36
+    const gt = g.addText(name.toUpperCase())
+    gt.titleFont = Font.semiboldSystemFont(12)
+    gt.titleColor = name === 'Просрочено' ? C.late : C.accent
+    t.addRow(g)
+    for (const x of list) {
+      const r = new UITableRow()
+      r.height = 52
+      const dot = r.addText('●')
+      dot.widthWeight = 6
+      dot.titleColor = name === 'Просрочено' ? C.late : new Color(x.color || '#8e8e93')
+      const tt = r.addText(x.title)
+      tt.widthWeight = 70
+      tt.titleFont = Font.semiboldSystemFont(16)
+      const w = r.addText(whenLabel(x, today))
+      w.widthWeight = 24
+      w.rightAligned()
+      w.titleColor = C.muted
+      t.addRow(r)
+    }
+  }
+  if (!tasks.length) {
+    const r = new UITableRow()
+    r.addText('Задач нет — свободный день')
+    t.addRow(r)
+  }
+  const foot = new UITableRow()
+  foot.height = 56
+  const f = foot.addText('Отмечать и менять задачи — в приложении DayFlow на экране «Домой»')
+  f.titleFont = Font.systemFont(12)
+  f.titleColor = C.muted
+  t.addRow(foot)
+  await t.present()
+}
+
+if (config.runsInWidget) Script.setWidget(await build())
+else await showList()
 Script.complete()
