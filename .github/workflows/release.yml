@@ -1,10 +1,12 @@
 name: Release (.exe и .apk)
 
-# Тег вида v1.2.0 собирает обе программы и выкладывает их в релиз.
+# Тег вида v1.2.0 (или опубликованный релиз) собирает обе программы и выкладывает их в релиз.
 # Ссылки «скачать» на сайте ведут на releases/latest, поэтому имена файлов постоянные.
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -84,7 +86,7 @@ jobs:
         with: { name: DayFlow-apk, path: app/DayFlow.apk, if-no-files-found: error }
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
     needs: [windows, android]
     runs-on: ubuntu-latest
     steps:
