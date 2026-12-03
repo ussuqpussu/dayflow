@@ -58,23 +58,31 @@ export async function setShowTitles(v: boolean): Promise<void> {
 }
 
 let last = ''
+/** Причина последней неудачи: показываем её человеку вместо общего «нет связи». */
+export let lastWidgetError = ''
 let timer: number | undefined
 
 /** Отправляет сводку на сервер. Без сети тихо пропускает — отправит при следующем изменении или открытии. */
 export async function syncWidget(force = false): Promise<boolean> {
   const s = await readWidget()
-  if (!s.enabled || !s.token || !PUSH_API) return false
+  if (!s.enabled || !s.token || !PUSH_API) { lastWidgetError = !PUSH_API ? 'В сборке не указан адрес сервера' : 'Виджет выключен'; return false }
   const [tasks, occs, cats] = await Promise.all([db.tasks.toArray(), db.occurrences.toArray(), db.categories.toArray()])
   const data = buildWidgetData(tasks, occs, cats, new Date(), s.showTitles, appUrl())
   const body = JSON.stringify({ token: s.token, data })
   if (!force && body === last) return true
   try {
     const res = await fetch(`${PUSH_API}/api/widget`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
-    if (!res.ok) return false
+    if (!res.ok) {
+      const text = await res.text().catch(() => '')
+      lastWidgetError = `Сервер ответил ${res.status}${text ? `: ${text.slice(0, 80)}` : ''}`
+      return false
+    }
+    lastWidgetError = ''
     last = body
     await write({ ...s, lastSync: Date.now() })
     return true
-  } catch {
+  } catch (e) {
+    lastWidgetError = `Нет связи с сервером${e instanceof Error && e.message ? ` (${e.message})` : ''}`
     return false
   }
 }

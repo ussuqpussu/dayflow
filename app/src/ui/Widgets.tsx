@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { formatRelative, nowTime, toLocalDate } from '../domain/dates'
 import { Icon } from './Icon'
-import { disableWidget, enableWidget, readWidget, scriptFor, setShowTitles, syncWidget } from './widgetSync'
+import { disableWidget, enableWidget, readWidget, scriptFor, setShowTitles, syncWidget, lastWidgetError } from './widgetSync'
 
 interface Props {
   onBack: () => void
@@ -60,7 +60,7 @@ export function WidgetsScreen({ onBack, notify }: Props) {
               <span className="sp" />
               <button role="switch" aria-checked={s.showTitles} aria-label="Названия задач в виджете" className={`toggle ${s.showTitles ? '' : 'off'}`} onClick={() => void setShowTitles(!s.showTitles)} />
             </div>
-            <button className="mi press" disabled={busy} onClick={() => void run(() => syncWidget(true).then((ok) => { if (!ok) throw new Error('Нет связи с сервером') }), 'Виджет обновлён')}>
+            <button className="mi press" disabled={busy} onClick={() => void run(() => syncWidget(true).then((ok) => { if (!ok) throw new Error(lastWidgetError || 'Нет связи с сервером') }), 'Виджет обновлён')}>
               Обновить сейчас
               <span className="v"><em>{synced}</em><Icon name="right" /></span>
             </button>
