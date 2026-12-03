@@ -433,3 +433,5 @@ html.intro .list .task:nth-child(n + 6) { animation-delay: 0.15s; }
 
 /* Шторка-«призрак» при закрытии не ловит нажатия */
 .sheet.ghost { pointer-events: none; }
+/* Шторка, открытая внутри экрана-слоя, должна быть выше нижней панели: поднимаем весь слой, пока она открыта. */
+.layer:has(.sheet) { z-index: 20; }
