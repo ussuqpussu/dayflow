@@ -394,3 +394,42 @@ html:has(.sheet), html:has(.sheet) body { overflow: hidden; }
   .pane-empty svg { width: 40px; height: 40px; color: var(--label-3); margin-bottom: 6px; }
   .pane-empty b { color: var(--label); font-size: 17px; }
 }
+
+/* ---------- Анимации переходов (см. ui/motion.ts) ---------- */
+/* Экран поверх списка: задача, подраздел «Ещё». Нижняя панель остаётся сверху, как в iOS. */
+.layer { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; will-change: transform; }
+.layer-shade { position: fixed; inset: 0; z-index: 4; background: rgba(0, 0, 0, 0.3); pointer-events: none; }
+html:has(.layer) body { overflow: hidden; }
+@media (min-width: 900px) { .layer, .layer-shade { left: 232px; } }
+
+/* Смена вкладки: новое содержимое проявляется с лёгким подъёмом. top, а не transform: иначе fixed-слои внутри съедут. */
+.tabview { position: relative; animation: tab-in 0.22s var(--ease); }
+@keyframes tab-in { from { opacity: 0; top: 8px; } }
+
+/* Отклик на нажатие */
+.tab:active svg { transform: scale(0.86); }
+.tab svg { transition: transform 0.15s var(--ease); }
+.tab.on svg { animation: tab-pop 0.3s var(--ease); }
+@keyframes tab-pop { 40% { transform: scale(1.14); } }
+.fab { transition: transform 0.15s var(--ease); }
+.fab:active { transform: scale(0.92); }
+.task.press:active, .mi.press:active { transform: scale(0.985); }
+.task.press, .mi.press { transition: background-color 0.15s, transform 0.15s var(--ease); }
+
+/* Галочка выполнения: кружок «вспыхивает», отметка прорисовывается */
+.chk.just { animation: chk-pop 0.32s var(--ease); }
+.chk.just svg { stroke-dasharray: 30; animation: chk-draw 0.3s 0.05s var(--ease) backwards; }
+@keyframes chk-pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.12); } }
+@keyframes chk-draw { from { stroke-dashoffset: 30; } }
+
+/* Первый запуск: строки появляются по очереди */
+html.intro .list .task { animation: row-in 0.36s var(--ease) backwards; }
+html.intro .list .task:nth-child(2) { animation-delay: 0.03s; }
+html.intro .list .task:nth-child(3) { animation-delay: 0.06s; }
+html.intro .list .task:nth-child(4) { animation-delay: 0.09s; }
+html.intro .list .task:nth-child(5) { animation-delay: 0.12s; }
+html.intro .list .task:nth-child(n + 6) { animation-delay: 0.15s; }
+@keyframes row-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Шторка-«призрак» при закрытии не ловит нажатия */
+.sheet.ghost { pointer-events: none; }

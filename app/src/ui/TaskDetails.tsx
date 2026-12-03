@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import { useState } from 'react'
 import { mix } from './mix'
 import { addDays, formatDuration, formatRelative, nowTime, toLocalDate } from '../domain/dates'
@@ -268,7 +269,7 @@ export function TaskDetails({ item: t, cat, occs, today, now, fromPush, onBack, 
 
       {(panel === 'push' || panel === 'later') && (
         <>
-          <div className="dim" onClick={() => setPanel(null)} />
+          <Dim onClose={() => setPanel(null)} />
           <div className="sheet" role="dialog" aria-modal="true" aria-label="Действия по напоминанию">
             <div className="grab" />
             <div style={{ textAlign: 'center', margin: '4px 0 14px' }}>

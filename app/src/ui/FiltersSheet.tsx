@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import { catColor } from '../domain/colors'
 import { useState } from 'react'
 import { NO_FILTERS, type Filters } from '../domain/filters'
@@ -18,7 +19,7 @@ export function FiltersSheet({ value, cats, onApply, onClose }: Props) {
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }))
   return (
     <>
-      <div className="dim" onClick={onClose} />
+      <Dim onClose={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Фильтры">
         <div className="grab" />
         <div className="shead">

@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import type { CSSProperties } from 'react'
 import { Icon } from './Icon'
 import { useAppearance, type Accent, type ThemeChoice } from './store'
@@ -37,7 +38,7 @@ export function AppearanceSheet({ onClose }: { onClose: () => void }) {
   const [a, update] = useAppearance()
   return (
     <>
-      <div className="dim" onClick={onClose} />
+      <Dim onClose={onClose} />
       <div className="sheet look" role="dialog" aria-modal="true" aria-labelledby="look-title">
         <div className="grab" />
         <div className="look-head">

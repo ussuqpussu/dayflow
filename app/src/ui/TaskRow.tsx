@@ -1,9 +1,11 @@
+import { useEffect, useRef } from 'react'
 import { catColor } from '../domain/colors'
 import { formatRelative, nowTime } from '../domain/dates'
 import { isOverdue } from '../domain/tasks'
 import type { Item } from '../domain/expand'
 import type { Category } from '../domain/types'
 import { Icon } from './Icon'
+import { rememberOrigin } from './motion'
 
 export function CatLabel({ cat }: { cat: Category | undefined }) {
   if (!cat) return null
@@ -27,13 +29,17 @@ interface Props {
 /** Строка задачи: кружок выполняет одним нажатием, остальная строка открывает подробности. */
 export function TaskRow({ task: t, cat, today, now, onToggle, onOpen }: Props) {
   const done = t.status === 'done'
+  // Анимация галочки только в момент выполнения, а не при каждом показе списка.
+  const wasDone = useRef(done)
+  const just = done && !wasDone.current
+  useEffect(() => { wasDone.current = done }, [done])
   const late = isOverdue(t, today, nowTime(now))
   const showDate = t.date && t.date !== today
   const subDone = t.subtasks.filter((s) => s.done).length
   return (
-    <div className={`task press ${done ? 'isdone' : ''}`} onClick={() => onOpen(t)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onOpen(t)}>
+    <div className={`task press ${done ? 'isdone' : ''}`} data-key={t.key} onClick={() => { rememberOrigin(t.key); onOpen(t) }} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') { rememberOrigin(t.key); onOpen(t) } }}>
       <button
-        className={`chk ${done ? 'done' : ''} ${t.priority === 'urgent' || t.priority === 'high' ? 'p-' + t.priority : ''}`}
+        className={`chk ${done ? 'done' : ''} ${just ? 'just' : ''} ${t.priority === 'urgent' || t.priority === 'high' ? 'p-' + t.priority : ''}`}
         aria-label={done ? `Вернуть в работу: ${t.title}` : `Выполнить: ${t.title}`}
         onClick={(e) => {
           e.stopPropagation()

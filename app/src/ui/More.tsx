@@ -1,5 +1,7 @@
+import { Dim } from './Dim'
+import { Layer, type LayerHandle } from './Layer'
 import { catColor } from '../domain/colors'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { requestPersistentStorage } from '../db/db'
 import { formatRelative, toLocalDate } from '../domain/dates'
 import { asItem, type Item } from '../domain/expand'
@@ -48,22 +50,24 @@ export function More(props: Props) {
   const trash = tasks.filter((t) => t.deletedAt !== null).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0))
   const archive = live.filter((t) => t.status !== 'active').sort((a, b) => (b.completedAt ?? b.updatedAt) - (a.completedAt ?? a.updatedAt))
   const row = (t: Task) => <TaskRow key={t.id} task={asItem(t)} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
-  const back = () => setSub(null)
+  const layer = useRef<LayerHandle>(null)
+  const back = () => (layer.current ? layer.current.close() : setSub(null))
 
+  let subView: ReactNode = null
   if (sub === 'all') {
     const list = live.filter((t) => t.status !== 'cancelled').sort(compareTasks)
-    return <div className="screen"><Back onClick={back} title="Все задачи" />{list.length ? <div className="list">{list.map(row)}</div> : <div className="empty">Задач нет</div>}</div>
+    subView = <div className="screen"><Back onClick={back} title="Все задачи" />{list.length ? <div className="list">{list.map(row)}</div> : <div className="empty">Задач нет</div>}</div>
   }
   if (sub === 'archive') {
-    return <div className="screen"><Back onClick={back} title="Архив" /><div className="hint" style={{ marginBottom: 10 }}>Выполненные и отменённые задачи.</div>{archive.length ? <div className="list">{archive.map(row)}</div> : <div className="empty">Архив пуст</div>}</div>
+    subView = <div className="screen"><Back onClick={back} title="Архив" /><div className="hint" style={{ marginBottom: 10 }}>Выполненные и отменённые задачи.</div>{archive.length ? <div className="list">{archive.map(row)}</div> : <div className="empty">Архив пуст</div>}</div>
   }
-  if (sub === 'trash') return <Trash tasks={trash} today={today} onBack={back} notify={notify} />
-  if (sub === 'cats') return <Categories cats={cats} tasks={live} onBack={back} notify={notify} />
-  if (sub === 'about') return <About onBack={back} />
-  if (sub === 'backup') return <BackupScreen onBack={back} notify={notify} />
-  if (sub === 'notify') return <NotificationsScreen cats={cats} onBack={back} notify={notify} />
-  if (sub === 'widgets') return <WidgetsScreen onBack={back} notify={notify} />
-  if (sub === 'sync') return <SyncScreen onBack={back} notify={notify} />
+  if (sub === 'trash') subView = <Trash tasks={trash} today={today} onBack={back} notify={notify} />
+  if (sub === 'cats') subView = <Categories cats={cats} tasks={live} onBack={back} notify={notify} />
+  if (sub === 'about') subView = <About onBack={back} />
+  if (sub === 'backup') subView = <BackupScreen onBack={back} notify={notify} />
+  if (sub === 'notify') subView = <NotificationsScreen cats={cats} onBack={back} notify={notify} />
+  if (sub === 'widgets') subView = <WidgetsScreen onBack={back} notify={notify} />
+  if (sub === 'sync') subView = <SyncScreen onBack={back} notify={notify} />
 
   const mi = (icon: string, color: string, title: string, value: string | number | null, go: Sub) => (
     <button className="mi press" onClick={() => setSub(go)}>
@@ -73,6 +77,8 @@ export function More(props: Props) {
     </button>
   )
   return (
+    <>
+    {subView && <Layer key={sub} ref={layer} label="Раздел" onClose={() => setSub(null)}>{subView}</Layer>}
     <div className="screen">
       <h1>Ещё</h1>
       {look && <AppearanceSheet onClose={() => setLook(false)} />}
@@ -96,6 +102,7 @@ export function More(props: Props) {
         {mi('info', 'var(--gray)', 'О приложении', __APP_VERSION__.split(' ')[0], 'about')}
       </div>
     </div>
+    </>
   )
 }
 
@@ -168,7 +175,7 @@ function Categories({ cats, tasks, onBack, notify }: { cats: Category[]; tasks: 
 
       {edit && (
         <>
-          <div className="dim" onClick={() => setEdit(null)} />
+          <Dim onClose={() => setEdit(null)} />
           <div className="sheet" role="dialog" aria-modal="true" aria-label="Категория">
             <div className="grab" />
             <div className="shead">

@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { mix } from './mix'
 import { useRef, useState } from 'react'
@@ -177,7 +178,7 @@ export function BackupScreen({ onBack, notify }: Props) {
 
       {check && (
         <>
-          <div className="dim" onClick={() => setCheck(null)} />
+          <Dim onClose={() => setCheck(null)} />
           <div className="sheet" role="dialog" aria-modal="true" aria-label="Восстановление">
             <div className="grab" />
             <div className="shead">

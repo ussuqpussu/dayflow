@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { expandRange, asItem, type Item } from '../domain/expand'
 import type { TaskDraft } from '../domain/tasks'
 import { setDone } from './actions'
@@ -9,6 +9,8 @@ import { Icon } from './Icon'
 import { backupOverdue, useBackupAge } from './Backup'
 import { More, type MoreSub } from './More'
 import { TaskDetails } from './TaskDetails'
+import { Layer, type LayerHandle } from './Layer'
+import { captureRows, playRows } from './motion'
 import { TaskSheet } from './TaskSheet'
 import { scheduleSync, syncSchedule } from './push'
 import { listenNativeTaps } from './native'
@@ -87,6 +89,10 @@ export function App() {
     }
   }, [])
 
+  // Строки после выполнения задачи плавно переезжают на новые места.
+  useLayoutEffect(() => { playRows() }, [tasks, occs])
+  const layer = useRef<LayerHandle>(null)
+
   // Любое изменение задач пересчитывает расписание напоминаний и значок (с задержкой, без лишних запросов).
   useEffect(() => {
     if (tasks && occs) {
@@ -124,6 +130,7 @@ export function App() {
   const toggle = (it: Item) => {
     if (it.repeat && !it.occ) return openItem(it)
     const done = it.status !== 'done'
+    captureRows()
     setDone(it, done).then(
       () => notify(done ? `Выполнено: ${it.title}` : 'Возвращена в работу', () => void setDone(it, !done)),
       (e: Error) => notify(`Ошибка: ${e.message}`),
@@ -172,16 +179,14 @@ export function App() {
         today={today}
         now={now}
         fromPush={fromPush}
-        onBack={() => { setOpen(null); setFromPush(false) }}
+        onBack={() => { if (paired || !layer.current) { setOpen(null); setFromPush(false) } else layer.current.close() }}
         onEdit={() => setSheet({ ref: refOf(opened) })}
-        onGone={() => { setOpen(null); setFromPush(false) }}
+        onGone={() => { if (paired || !layer.current) { setOpen(null); setFromPush(false) } else layer.current.close() }}
         notify={notify}
       />
     )
   }
-  if (detail && !paired) {
-    content = detail
-  } else if (tab === 'home') {
+  if (tab === 'home') {
     content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => { setMoreSub('notify'); setTab('more') }}
       backupDue={backupAge.loaded && backupOverdue(backupAge.days) && tasks.some((t) => t.deletedAt === null)}
       backupDays={backupAge.days} onBackup={() => { setMoreSub('backup'); setTab('more') }} />
@@ -197,7 +202,7 @@ export function App() {
   }
 
   const tabBtn = (id: Tab, icon: string, label: string) => (
-    <button className={`tab ${tab === id && (!opened || paired) ? 'on' : ''}`} onClick={() => { setOpen(null); if (id === 'more' && tab === 'more') setMoreSub(null); setTab(id) }} aria-current={tab === id && (!opened || paired) ? 'page' : undefined}>
+    <button className={`tab ${tab === id ? 'on' : ''}`} onClick={() => { setOpen(null); if (id === 'more' && tab === 'more') setMoreSub(null); setTab(id) }} aria-current={tab === id ? 'page' : undefined}>
       <Icon name={icon} />{label}
     </button>
   )
@@ -209,13 +214,16 @@ export function App() {
     <>
       {paired ? (
         <main className="split">
-          <div className="split-list">{content}</div>
+          <div className="split-list"><div className="tabview" key={tab}>{content}</div></div>
           <aside className="split-pane" aria-label="Задача">
             {detail ?? <div className="pane-empty"><Icon name="list" /><b>Задача не выбрана</b><span>Нажмите на задачу в списке, чтобы увидеть подробности</span></div>}
           </aside>
         </main>
       ) : (
-        <main>{content}</main>
+        <main><div className="tabview" key={tab}>{content}</div></main>
+      )}
+      {detail && !paired && open && (
+        <Layer key={`${open.id}|${open.orig ?? ''}`} ref={layer} label="Задача" onClose={() => { setOpen(null); setFromPush(false) }}>{detail}</Layer>
       )}
       <nav className="tabbar" aria-label="Разделы">
         <div className="side-brand" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={28} height={28} />DayFlow</div>

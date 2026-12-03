@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import { catColor } from '../domain/colors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ValidationError } from '../db/repo'
@@ -111,7 +112,7 @@ export function TaskSheet({ task, preset, cats, tasks, occs, today, onClose, onS
 
   return (
     <>
-      <div className="dim" onClick={onClose} />
+      <Dim onClose={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={task ? 'Редактирование задачи' : 'Новая задача'}>
         <div className="grab" />
         <div className="shead">

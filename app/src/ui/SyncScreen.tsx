@@ -1,3 +1,4 @@
+import { Dim } from './Dim'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { formatRelative, nowTime, toLocalDate } from '../domain/dates'
@@ -104,7 +105,7 @@ export function SyncScreen({ onBack, notify }: Props) {
 
       {dialog === 'connect' && (
         <>
-          <div className="dim" onClick={() => setDialog(null)} />
+          <Dim onClose={() => setDialog(null)} />
           <div className="sheet" role="dialog" aria-modal="true" aria-label="Подключить по коду">
             <div className="grab" />
             <div className="shead">
