@@ -435,3 +435,33 @@ html.intro .list .task:nth-child(n + 6) { animation-delay: 0.15s; }
 .sheet.ghost { pointer-events: none; }
 /* Шторка, открытая внутри экрана-слоя, должна быть выше нижней панели: поднимаем весь слой, пока она открыта. */
 .layer:has(.sheet) { z-index: 20; }
+
+/* Свайп по строке задачи: подложки едут вместе со строкой, список обрезает их по краю */
+.task.swipes { touch-action: pan-y; }
+.sw { position: absolute; top: 0; bottom: 0; width: 100%; display: flex; align-items: center; gap: 8px; padding: 0 20px; color: #fff; font: 600 15px var(--font-text); visibility: hidden; opacity: 0.75; }
+.task[data-armed] .sw { visibility: visible; }
+.task[data-armed='true'] .sw { opacity: 1; }
+.sw svg { width: 22px; height: 22px; }
+.sw-done { right: 100%; justify-content: flex-end; background: #1a7f37; }
+.sw-next { left: 100%; background: #1d4ed8; }
+
+/* Заголовок группы с действием справа */
+.gline { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.gline .ghead { flex: 1; width: auto; margin-bottom: 0; }
+.gline .pill { background: var(--surface); padding: 8px 12px; font-size: 14px; }
+
+/* Вечерний разбор */
+.review-offer { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 14px 8px 14px 18px; }
+.review-offer .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--label-2); }
+.review-offer .tx b { display: block; color: var(--label); font-size: 16px; margin-bottom: 2px; }
+.review-offer .rx { width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--label-2); }
+.review-offer .rx svg { width: 18px; height: 18px; }
+.review-item { padding: 14px 16px; margin-bottom: 10px; }
+.review-item .t { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.review-item .late { color: var(--tx-late); font-weight: 600; }
+.review-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+:root .sheet .review-acts .pill:not(.on) { justify-content: center; padding: 11px 6px; font-size: 14px; background: var(--surface-3); }
+.review-all { width: 100%; margin-top: 4px; }
+.review-last { display: flex; align-items: center; gap: 12px; margin: 0 4px 12px; font-size: 14px; color: var(--label-2); }
+.review-last span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-last .link { padding: 8px 4px; }

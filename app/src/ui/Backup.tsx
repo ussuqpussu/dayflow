@@ -134,7 +134,7 @@ export function BackupScreen({ onBack, notify }: Props) {
       <div className="card" style={{ padding: '6px 16px' }}>
         <div className="kv"><span className="muted">Последняя копия в файл</span><span style={{ color: backupOverdue(days) ? 'var(--tx-late)' : undefined }}>{ageText}</span></div>
       </div>
-      <div className="hint">Данные хранятся только на этом телефоне. Сохраняйте копию в «Файлы» или iCloud хотя бы раз в две недели.</div>
+      <div className="hint">Данные хранятся только на этом устройстве. Сохраняйте копию в «Файлы» или iCloud хотя бы раз в две недели.</div>
 
       <div className="gap" />
       <div className="menu">

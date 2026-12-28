@@ -50,13 +50,13 @@ export function SyncScreen({ onBack, notify }: Props) {
         <>
           <div className="card" style={{ fontSize: 15, lineHeight: 1.5 }}>
             Задачи можно держать одинаковыми на нескольких устройствах — например, на iPhone и iPad.
-            Данные шифруются на телефоне секретным кодом; сервер хранит только шифротекст и прочитать задачи не может.
+            Данные шифруются на устройстве секретным кодом; сервер хранит только шифротекст и прочитать задачи не может.
           </div>
           <div className="gap" />
           <div className="menu">
             <button className="mi press" disabled={busy} onClick={() => void run(async () => { await startSync(); setShowCode(true) }, 'Синхронизация включена')}>
               <span className="ico c" style={{ background: 'var(--c7)' }}><Icon name="cloud" /></span>
-              Включить на этом телефоне
+              Включить на этом устройстве
               <span className="v"><Icon name="right" /></span>
             </button>
             <button className="mi press" disabled={busy} onClick={() => { setDialog('connect'); setError(''); setInput('') }}>
@@ -96,7 +96,7 @@ export function SyncScreen({ onBack, notify }: Props) {
           )}
           <div className="gap" />
           <div className="menu">
-            <button className="mi press" onClick={() => setDialog('stop')}>Выключить на этом телефоне</button>
+            <button className="mi press" onClick={() => setDialog('stop')}>Выключить на этом устройстве</button>
             <button className="mi press red" onClick={() => setDialog('delete')}>Удалить данные из облака</button>
           </div>
           <div className="hint">Синхронизация идёт сама: при изменениях, при открытии приложения и когда появляется сеть. Облако не заменяет резервные копии — сохраняйте их в «Резервных копиях».</div>
@@ -128,7 +128,7 @@ export function SyncScreen({ onBack, notify }: Props) {
           <div className="dim alert-dim" onClick={() => setDialog(null)} />
           <div className="alert" role="alertdialog" aria-modal="true">
             <b>Выключить синхронизацию?</b>
-            <p>Задачи на этом телефоне останутся. Данные в облаке и на других устройствах не тронутся. Чтобы включить снова, понадобится код.</p>
+            <p>Задачи на этом устройстве останутся. Данные в облаке и на других устройствах не тронутся. Чтобы включить снова, понадобится код.</p>
             <button className="btn" onClick={() => void run(stopSync, 'Синхронизация выключена').then(() => setDialog(null))}>Выключить</button>
             <button className="btn ghost" onClick={() => setDialog(null)}>Отмена</button>
           </div>

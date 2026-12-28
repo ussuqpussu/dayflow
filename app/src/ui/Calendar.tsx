@@ -18,6 +18,7 @@ interface Props {
   now: Date
   onToggle: (t: Item) => void
   onOpen: (t: Item) => void
+  onTomorrow: (t: Item) => void
   onCreate: (date: string, time: string | null) => void
   /** Выбранная дата живёт в App, чтобы не сбрасываться при открытии задачи. */
   sel: string
@@ -42,7 +43,7 @@ function readMode(): Mode {
   }
 }
 
-export function Calendar({ tasks, occs, cats, today, now, onToggle, onOpen, onCreate, sel, setSel }: Props) {
+export function Calendar({ tasks, occs, cats, today, now, onToggle, onOpen, onTomorrow, onCreate, sel, setSel }: Props) {
   const [mode, setModeState] = useState<Mode>(readMode)
   const catMap = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
   const setMode = (m: Mode) => {
@@ -55,7 +56,7 @@ export function Calendar({ tasks, occs, cats, today, now, onToggle, onOpen, onCr
   }
 
   const color = (t: Item) => (t.categoryId ? catColor(catMap.get(t.categoryId)?.color) : 'var(--gray)')
-  const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
+  const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} onTomorrow={onTomorrow} />
 
   const step = (dir: number) => {
     if (mode === 'day') setSel(addDays(sel, dir))

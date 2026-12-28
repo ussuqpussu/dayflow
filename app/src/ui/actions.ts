@@ -1,4 +1,7 @@
 import type { Item } from '../domain/expand'
+import { addDays } from '../domain/dates'
+import { planMove } from '../domain/postpone'
+import type { Occurrence, Task } from '../domain/types'
 import { repo } from './store'
 
 export type Scope = 'this' | 'following' | 'all'
@@ -19,6 +22,17 @@ export async function move(it: Item, date: string, time: string | null): Promise
   }
   await repo.reschedule(it.id, date, time)
   return () => repo.reschedule(it.id, prevDate, prevTime)
+}
+
+export interface Moment { tasks: Task[]; occs: Occurrence[]; today: string; now: Date }
+
+/** Перенос списка на завтра, сегодня или «без срока». moved — сколько перенесено, skipped — сколько повторений снято. */
+export async function postpone(items: Item[], to: 'today' | 'tomorrow' | 'none', m: Moment) {
+  const target = to === 'none' ? null : to === 'today' ? m.today : addDays(m.today, 1)
+  const ops = planMove(items, target, m.tasks, m.occs, m.today, m.now)
+  const undo = await repo.applyMoves(ops)
+  const skipped = ops.filter((o) => o.kind === 'skip').length
+  return { undo, skipped, moved: ops.length - skipped }
 }
 
 /** Удаление. Для повторения нужна область действия. Возвращает функцию отмены, если она возможна. */

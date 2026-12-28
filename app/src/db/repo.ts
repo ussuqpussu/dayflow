@@ -3,6 +3,7 @@ import { uuidv7 } from '../domain/id'
 import { draftFromTask as draftOf, normalizeDraft, validateDraft, type DraftErrors, type TaskDraft } from '../domain/tasks'
 import { endBefore } from '../domain/recurrence'
 import { occKey, type Category, type LocalDate, type Occurrence, type Task, type TaskEvent } from '../domain/types'
+import type { MoveOp } from '../domain/postpone'
 import type { DayFlowDB } from './db'
 
 export const TOMBSTONES_KEY = 'tombstones'
@@ -315,7 +316,54 @@ export function createRepo(db: DayFlowDB, clock: () => number = Date.now) {
     })
   }
 
+  /**
+   * Перенос нескольких задач одним действием. Возвращает отмену: она трогает только дату, время,
+   * напоминания и статус повторения, поэтому правки, сделанные после переноса, не теряются.
+   */
+  async function applyMoves(ops: MoveOp[]): Promise<() => Promise<void>> {
+    const tasksBefore: Task[] = []
+    const occsBefore: Occurrence[] = []
+    const eventIds: number[] = []
+    await db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+      for (const op of ops) {
+        const t = await mustGet(op.id)
+        if (op.kind === 'task') {
+          tasksBefore.push(t)
+          const next = { ...t, date: op.date, time: op.time, reminders: op.date === null ? [] : t.reminders, updatedAt: clock(), version: t.version + 1 }
+          await db.tasks.put(next)
+          eventIds.push((await log({ taskId: t.id, type: 'rescheduled', from: fmt(t), to: fmt(next) })) as number)
+          continue
+        }
+        const o = await getOcc(op.id, op.orig)
+        occsBefore.push(o)
+        if (op.kind === 'skip') {
+          await db.occurrences.put({ ...o, status: 'skipped', updatedAt: clock() })
+          eventIds.push((await log({ taskId: t.id, type: 'skipped', occurrence: op.orig })) as number)
+        } else {
+          await db.occurrences.put({ ...o, date: op.date === op.orig ? null : op.date, time: op.time === t.time ? null : op.time, updatedAt: clock() })
+          eventIds.push((await log({
+            taskId: t.id, type: 'rescheduled', occurrence: op.orig,
+            from: fmt({ date: o.date ?? op.orig, time: o.time ?? t.time }), to: fmt({ date: op.date, time: op.time }),
+          })) as number)
+        }
+      }
+    })
+    return () =>
+      db.transaction('rw', db.tasks, db.occurrences, db.events, async () => {
+        for (const old of tasksBefore) {
+          const t = await db.tasks.get(old.id)
+          if (t) await db.tasks.put({ ...t, date: old.date, time: old.time, reminders: old.reminders, updatedAt: clock(), version: t.version + 1 })
+        }
+        for (const old of occsBefore) {
+          const o = await getOcc(old.taskId, old.originalDate)
+          await db.occurrences.put({ ...o, status: old.status, date: old.date, time: old.time, updatedAt: clock() })
+        }
+        await db.events.bulkDelete(eventIds)
+      })
+  }
+
   return {
+    applyMoves,
     setOccurrenceDone,
     skipOccurrence,
     restoreOccurrence,

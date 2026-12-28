@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { expandRange, asItem, type Item } from '../domain/expand'
 import type { TaskDraft } from '../domain/tasks'
-import { setDone } from './actions'
+import { postpone, setDone } from './actions'
+import { addDays } from '../domain/dates'
+import { deadlinePassed } from '../domain/postpone'
 import { Calendar } from './Calendar'
 import { Home } from './Home'
 import { Stats } from './Stats'
@@ -137,6 +139,32 @@ export function App() {
     )
   }
 
+  const fail = (e: Error) => notify(`Ошибка: ${e.message}`)
+
+  const toTomorrow = (it: Item) => {
+    if (!tasks || !occs) return
+    captureRows()
+    postpone([it], 'tomorrow', { tasks, occs, today, now: new Date() }).then(({ undo, skipped }) => {
+      const text = skipped ? `Пропущено: ${it.title}. Завтра оно и так есть` : deadlinePassed(it, addDays(today, 1)) ? `На завтра: ${it.title}. Крайний срок раньше` : `На завтра: ${it.title}`
+      notify(text, () => void undo())
+    }, fail)
+  }
+
+  /** Все просроченные на сегодня. Те, у кого прошёл крайний срок, остаются: перенос даты его не изменит. */
+  const overdueToday = (list: Item[]) => {
+    if (!tasks || !occs) return
+    const movable = list.filter((it) => !deadlinePassed(it, today))
+    const stuck = list.length - movable.length
+    if (!movable.length) return notify('У этих задач прошёл крайний срок. Измените его в самой задаче')
+    captureRows()
+    postpone(movable, 'today', { tasks, occs, today, now: new Date() }).then(({ undo, moved, skipped }) => {
+      const parts = [`Перенесено: ${moved}`]
+      if (skipped) parts.push(`снято повторов: ${skipped}`)
+      if (stuck) parts.push(`с прошедшим крайним сроком: ${stuck}`)
+      notify(parts.join(', '), () => void undo())
+    }, fail)
+  }
+
   // Клавиши на ПК: Ctrl+N — новая задача, Ctrl+1…4 — разделы. Не мешают вводу в открытой шторке.
   useEffect(() => {
     const tabs: Tab[] = ['home', 'cal', 'stats', 'more']
@@ -187,12 +215,12 @@ export function App() {
     )
   }
   if (tab === 'home') {
-    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onReminders={() => { setMoreSub('notify'); setTab('more') }}
+    content = <Home tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onTomorrow={toTomorrow} onOverdueToday={overdueToday} onReminders={() => { setMoreSub('notify'); setTab('more') }}
       backupDue={backupAge.loaded && backupOverdue(backupAge.days) && tasks.some((t) => t.deletedAt === null)}
       backupDays={backupAge.days} onBackup={() => { setMoreSub('backup'); setTab('more') }} />
   } else if (tab === 'cal') {
     content = (
-      <Calendar tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem}
+      <Calendar tasks={tasks} occs={occs} cats={cats} today={today} now={now} onToggle={toggle} onOpen={openItem} onTomorrow={toTomorrow}
         onCreate={(date, time) => setSheet({ ref: null, preset: { date, time } })} sel={calSel} setSel={setCalSel} />
     )
   } else if (tab === 'more') {

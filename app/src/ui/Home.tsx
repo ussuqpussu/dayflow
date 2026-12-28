@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { addDays, diffDays, formatLong, formatRelative, parseLocalDate, plural, weekdayShort } from '../domain/dates'
-import { compareTasks, groupTasks, matchesQuery, summarizeDay, type GroupKey } from '../domain/tasks'
+import { addDays, diffDays, formatLong, formatRelative, nowTime, parseLocalDate, plural, weekdayShort } from '../domain/dates'
+import { compareTasks, groupTasks, isOverdue, matchesQuery, summarizeDay, type GroupKey } from '../domain/tasks'
 import { expandRange, homeItems, type Item } from '../domain/expand'
 import type { Category, Occurrence, Task } from '../domain/types'
 import { Icon } from './Icon'
 import { countActive, matchesFilters, NO_FILTERS, type Filters } from '../domain/filters'
 import { FiltersSheet } from './FiltersSheet'
+import { ReviewSheet } from './ReviewSheet'
 import { TaskRow } from './TaskRow'
 
 interface Props {
@@ -16,6 +17,9 @@ interface Props {
   now: Date
   onToggle: (t: Item) => void
   onOpen: (t: Item) => void
+  onTomorrow: (t: Item) => void
+  /** Перенести все просроченные на сегодня. */
+  onOverdueToday: (list: Item[]) => void
   onReminders: () => void
   backupDue: boolean
   backupDays: number | null
@@ -63,6 +67,18 @@ function FilteredList({ items, filters, today, now, row, query, catName, onReset
   )
 }
 
+/** С этого часа предлагаем вечерний разбор. */
+const REVIEW_FROM_HOUR = 18
+const REVIEW_KEY = 'dayflow.review.hidden'
+
+function readReviewHidden(): string | null {
+  try {
+    return localStorage.getItem(REVIEW_KEY)
+  } catch {
+    return null
+  }
+}
+
 function greeting(h: number): string {
   if (h < 5) return 'Доброй ночи!'
   if (h < 12) return 'Доброе утро!'
@@ -70,7 +86,7 @@ function greeting(h: number): string {
   return 'Добрый вечер!'
 }
 
-export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onReminders, backupDue, backupDays, onBackup }: Props) {
+export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onTomorrow, onOverdueToday, onReminders, backupDue, backupDays, onBackup }: Props) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<GroupKey[]>(readCollapsed)
@@ -115,7 +131,20 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
     }
   }
 
-  const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} />
+  const row = (t: Item) => <TaskRow key={t.key} task={t} cat={t.categoryId ? catMap.get(t.categoryId) : undefined} today={today} now={now} onToggle={onToggle} onOpen={onOpen} onTomorrow={onTomorrow} />
+  // Вечером предлагаем разобрать то, что не успели. «Скрыть» действует до завтра.
+  const [review, setReview] = useState(false)
+  const [reviewHidden, setReviewHidden] = useState(readReviewHidden)
+  const unfinished = useMemo(() => items.filter((t) => t.status === 'active' && (t.date === today || isOverdue(t, today, nowTime(now)))).sort(compareTasks), [items, today, now])
+  const offerReview = now.getHours() >= REVIEW_FROM_HOUR && unfinished.length > 0 && reviewHidden !== today
+  const hideReview = () => {
+    setReviewHidden(today)
+    try {
+      localStorage.setItem(REVIEW_KEY, today)
+    } catch {
+      /* без сохранения */
+    }
+  }
   const pct = sum.total ? Math.round((sum.done / sum.total) * 100) : 0
   const dayTasks = picked
     ? expandRange(tasks, occs, picked, picked).filter((t) => t.status !== 'cancelled' && matchesQuery(t, query)).sort(compareTasks)
@@ -145,7 +174,7 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
             <div className="banner" style={{ marginTop: 12 }}>
               <div className="tx">
                 <b>{backupDays === null ? 'Сохраните резервную копию' : `Копии не было ${backupDays} ${plural(backupDays, ['день', 'дня', 'дней'])}`}</b>
-                Задачи хранятся только на этом телефоне
+                Задачи хранятся только на этом устройстве
               </div>
               <button className="wbtn" onClick={onBackup}>Сохранить</button>
             </div>
@@ -167,6 +196,14 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
               <div className="tile"><b style={{ color: sum.overdue ? 'var(--tx-late)' : undefined }}>{sum.overdue}</b><span>просроч.</span></div>
             </div>
           </div>
+
+          {offerReview && (
+            <div className="card review-offer">
+              <div className="tx"><b>Разобрать день</b>Не закрыто: {unfinished.length}. Решите, что на завтра</div>
+              <button className="pill on" onClick={() => setReview(true)}>Разобрать</button>
+              <button className="rx" aria-label="Скрыть до завтра" onClick={hideReview}><Icon name="x" /></button>
+            </div>
+          )}
 
           <div className="strip">
             {days.map((d) => {
@@ -206,16 +243,20 @@ export function Home({ tasks, occs, cats, today, now, onToggle, onOpen, onRemind
           const closed = collapsed.includes(g.key) && !query
           return (
             <section key={g.key}>
+              <div className="gline">
               <button className={`ghead ${closed ? 'closed' : ''}`} onClick={() => toggleGroup(g.key)} aria-expanded={!closed}>
                 <h2 className={g.key === 'overdue' ? 'red' : ''}>{g.title}</h2>
                 <span className="n">{g.tasks.length}</span>
                 <span className="chev"><Icon name="chev" /></span>
               </button>
+              {g.key === 'overdue' && !query && <button className="pill" onClick={() => onOverdueToday(g.tasks)}>Всё на сегодня</button>}
+              </div>
               {!closed && <div className="list">{g.tasks.map(row)}</div>}
             </section>
           )
         })
       )}
+      {review && <ReviewSheet items={unfinished} tasks={tasks} occs={occs} today={today} now={now} onClose={() => setReview(false)} />}
       {showFilters && <FiltersSheet value={filters} cats={cats} onClose={() => setShowFilters(false)} onApply={(f) => { saveFilters(f); setShowFilters(false) }} />}
     </div>
   )
